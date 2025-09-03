@@ -1,6 +1,6 @@
 import React from "react";
 import { HelpCircle, CheckCircle } from "lucide-react";
-import styles from "./MainPage.module.css";
+import styles from "../styles/MainPage.module.css";
 import guideContent from "../guideContent";
 
 const MainPage = ({ setCurrentPage, showGuide, setShowGuide }) => {

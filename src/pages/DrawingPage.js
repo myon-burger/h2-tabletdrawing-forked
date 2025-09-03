@@ -1,29 +1,36 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Tldraw, useEditor, track, Box } from "@tldraw/tldraw";
-import { HelpCircle, Home } from "lucide-react";
+import { Flag, HelpCircle, Home } from "lucide-react";
 import guideContent from "../guideContent";
 import { ref, uploadBytes } from "firebase/storage";
 import { storage } from "../firebase";
-
+import SubmitDisabledModal from "./SubmitDisabledModal";
 import "tldraw/tldraw.css";
-import styles from "./DrawingPage.module.css";
+import styles from "../styles/DrawingPage.module.css";
 
 // 테스트/실제 모드 설정
-const isTest = false;
+
+const isTest = true;
+
+// 캔버스 크기 설정 (16:9 비율 권장)
+export const DEFAULT_CANVAS_WIDTH = 1280;
+export const DEFAULT_CANVAS_HEIGHT = 720;
+export const SQUARE_SIZE = 500; // BoundDisplay, 캡쳐 영역
 
 // 동작 부분 분리
 async function handleExport(editor, onSubmit) {
   const cameraOptions = editor.getCameraOptions();
-  const box = cameraOptions?.constraints?.bounds || { x: 0, y: 0, w: 0, h: 0 };
+  const box = cameraOptions?.constraints?.bounds || { x: 0, y: 0 };
   const shapeIds = editor.getCurrentPageShapeIds();
   if (shapeIds.size === 0) {
     alert("그림을 그려주세요!!");
     return;
   }
+  // 캡쳐 영역도 정사각형
   const { blob } = await editor.toImage([...shapeIds], {
     format: "png",
     background: false,
-    bounds: new Box(box.x + 32, box.y + 32, box.w - 64, box.h - 64),
+    bounds: new Box(box.x + 32, box.y + 32, SQUARE_SIZE - 64, SQUARE_SIZE - 64),
     pixelRatio: 1,
   });
 
@@ -47,7 +54,7 @@ async function handleExport(editor, onSubmit) {
   if (onSubmit) onSubmit();
 }
 
-function ExportCanvasButton({ onSubmit }) {
+function ExportCanvasButton({ onSubmit, isSubmitDisabled, onDisabledClick }) {
   const editor = useEditor();
 
   return (
@@ -62,7 +69,23 @@ function ExportCanvasButton({ onSubmit }) {
       </button>
       <button
         className={styles.submitButton}
-        onClick={() => handleExport(editor, onSubmit)}
+        onClick={() => {
+          if (isSubmitDisabled) {
+            onDisabledClick();
+          } else {
+            handleExport(editor, onSubmit);
+          }
+        }}
+        style={
+          isSubmitDisabled
+            ? {
+                // cursor: "not-allowed",
+                background: "linear-gradient(90deg, #d77a61 0%, #d95d77 100%)", // 🔴 차분한 붉은-핑크 계열
+                color: "#fff",
+                border: "none",
+              }
+            : {}
+        }
         onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
         onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
         onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
@@ -81,14 +104,15 @@ const BoundsDisplay = track(() => {
 
   const {
     constraints: {
-      bounds: { x, y, w, h },
+      bounds: { x, y },
     },
   } = cameraOptions;
 
+  // BoundDisplay는 정사각형
   return (
     <div
       className={styles.boundsDisplay}
-      style={{ top: y, left: x, width: w, height: h }}
+      style={{ top: y, left: x, width: SQUARE_SIZE, height: SQUARE_SIZE }}
     />
   );
 });
@@ -100,6 +124,10 @@ const DrawingPage = ({
   brushSize,
   setBrushSize,
   resetTimeout,
+  isSubmitDisabled,
+  showSubmitModal,
+  setShowSubmitModal,
+  handleSubmit,
 }) => {
   // const [showComplete, setShowComplete] = useState(false);
   // 페이지 이동은 window.location 사용
@@ -129,11 +157,6 @@ const DrawingPage = ({
     };
   }, []);
 
-  const handleSubmit = () => {
-    if (resetTimeout) resetTimeout();
-    setCurrentPage("processing");
-  };
-
   const components = {
     ActionsMenu: null,
     HelpMenu: null,
@@ -142,13 +165,18 @@ const DrawingPage = ({
     QuickActions: null,
     OnTheCanvas: BoundsDisplay,
     SharePanel: (props) => (
-      <ExportCanvasButton {...props} onSubmit={handleSubmit} />
+      <ExportCanvasButton
+        {...props}
+        onSubmit={handleSubmit}
+        isSubmitDisabled={isSubmitDisabled}
+        onDisabledClick={() => setShowSubmitModal(true)}
+      />
     ),
   };
 
-  // 16:9 비율로 캔버스 크기 계산
-  const canvasHeight = 700;
-  const canvasWidth = 700;
+  // 캔버스 크기: 상단에서 설정
+  const canvasWidth = DEFAULT_CANVAS_WIDTH;
+  const canvasHeight = DEFAULT_CANVAS_HEIGHT;
 
   return (
     <div className={styles.drawingPage}>
@@ -189,10 +217,10 @@ const DrawingPage = ({
           cameraOptions={{
             constraints: {
               bounds: {
-                x: 0,
-                y: 0,
-                w: canvasWidth,
-                h: canvasHeight,
+                x: (canvasWidth - SQUARE_SIZE) / 2,
+                y: (canvasHeight - SQUARE_SIZE) / 2 - 60, // 60px 위로 이동
+                w: SQUARE_SIZE,
+                h: SQUARE_SIZE,
               },
               behavior: { x: "inside", y: "inside" },
               padding: { x: 100, y: 100 },
@@ -268,6 +296,9 @@ const DrawingPage = ({
             </button>
           </div>
         </div>
+      )}
+      {showSubmitModal && (
+        <SubmitDisabledModal onClose={() => setShowSubmitModal(false)} />
       )}
     </div>
   );

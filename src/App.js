@@ -5,12 +5,17 @@ import ProcessingPage from "./pages/ProcessingPage";
 import CompletePage from "./pages/CompletePage";
 
 const TIMER_SECONDS = 30; // 타이머 시간(초) - 이 줄만 수정하면 전체 적용
+const DISABLE_SECONDS = 15; // 제출 버튼 비활성화 시간(초)
 
 const App = () => {
   const [currentPage, setCurrentPage] = useState("main");
   const [showGuide, setShowGuide] = useState(false);
   const [brushSize, setBrushSize] = useState(3);
   const [remainingTime, setRemainingTime] = useState(TIMER_SECONDS);
+
+  // 제출 버튼 비활성화 및 안내 모달 상태 전역 관리
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
 
   const timeoutRef = useRef(null);
   const resetTimeout = useCallback(() => {
@@ -59,6 +64,14 @@ const App = () => {
     };
   }, [currentPage, resetTimeout]);
 
+  // 제출 버튼 동작 전역 처리
+  const handleSubmit = useCallback(() => {
+    if (resetTimeout) resetTimeout();
+    setCurrentPage("processing");
+    setIsSubmitDisabled(true);
+    setTimeout(() => setIsSubmitDisabled(false), DISABLE_SECONDS * 1000); // 비활성화 시간 상수 사용
+  }, [resetTimeout]);
+
   return (
     <div style={{ userSelect: "none" }}>
       {currentPage === "main" && (
@@ -76,6 +89,10 @@ const App = () => {
           brushSize={brushSize}
           setBrushSize={setBrushSize}
           resetTimeout={resetTimeout}
+          isSubmitDisabled={isSubmitDisabled}
+          showSubmitModal={showSubmitModal}
+          setShowSubmitModal={setShowSubmitModal}
+          handleSubmit={handleSubmit}
         />
       )}
       {currentPage === "processing" && (

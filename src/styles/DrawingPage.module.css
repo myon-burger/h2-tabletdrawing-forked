@@ -239,3 +239,12 @@
   height: 1.5rem;
   color: #4f8cff;
 }
+
+@keyframes borderFlow {
+  0% {
+    border-image-source: linear-gradient(270deg, #ff4b2b, #ff416c, #ff9a9e);
+  }
+  100% {
+    border-image-source: linear-gradient(630deg, #ff4b2b, #ff416c, #ff9a9e);
+  }
+}
