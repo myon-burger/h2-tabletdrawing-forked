@@ -1,0 +1,241 @@
+/* 레이아웃/컨테이너 */
+.drawingPage {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvasArea {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.menuBar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.menuTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.guidePanel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.boundsDisplay {
+  position: absolute;
+  border: 2px dashed #5ba5ffff;
+  background: #fff;
+}
+
+/* 버튼 그룹 */
+.buttonGroup {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.submitButton {
+  pointer-events: all;
+  position: static;
+  z-index: 10;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  padding: 20px 24px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #7f7fd5 0%, #86a8e7 100%);
+  color: #fff;
+  border: none;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+  cursor: pointer;
+  font-family: "Noto Sans KR", "Segoe UI", Arial, sans-serif;
+}
+
+.submitButton:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(90deg, #7f7fd5 0%, #86a8e7 100%);
+}
+
+.newDrawButton {
+  pointer-events: all;
+  position: static;
+  z-index: 10;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  padding: 20px 24px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #f3f4f6 0%, #e0e7ff 100%);
+  color: #1a67f7;
+  border: 1px solid #dbeafe;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+  cursor: pointer;
+  font-family: "Noto Sans KR", "Segoe UI", Arial, sans-serif;
+}
+
+.newDrawButton:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(90deg, #e0e7ff 0%, #dbeafe 100%);
+}
+
+.homeButton {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: linear-gradient(90deg, #e0e7ff 0%, #f3f4f6 100%);
+  border: none;
+  border-radius: 0.7rem;
+  box-shadow: 0 2px 8px rgba(79, 140, 255, 0.08);
+  cursor: pointer;
+  padding: 0.7rem 0.7rem;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background 0.2s, box-shadow 0.2s;
+  white-space: nowrap;
+  min-height: 2.8rem;
+  margin-right: 0.5rem;
+}
+
+.homeButton:hover {
+  background: linear-gradient(90deg, #dbeafe 0%, #e0e7ff 100%);
+  box-shadow: 0 4px 16px rgba(79, 140, 255, 0.14);
+}
+
+.guideGuideButton {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: linear-gradient(90deg, #e0e7ff 0%, #f3f4f6 100%);
+  border: none;
+  border-radius: 0.7rem;
+  box-shadow: 0 2px 8px rgba(79, 140, 255, 0.08);
+  cursor: pointer;
+  padding: 0.7rem 0.7rem;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background 0.2s, box-shadow 0.2s;
+  white-space: nowrap;
+  min-height: 2.8rem;
+}
+
+.guideGuideButton:hover {
+  background: linear-gradient(90deg, #dbeafe 0%, #e0e7ff 100%);
+  box-shadow: 0 4px 16px rgba(79, 140, 255, 0.14);
+}
+
+.guideConfirmButton {
+  background: linear-gradient(90deg, #4f8cff 0%, #1a67f7 100%);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding: 0.85rem 2.2rem;
+  border-radius: 1rem;
+  border: none;
+  box-shadow: 0 4px 16px rgba(79, 140, 255, 0.13);
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.guideConfirmButton:hover {
+  background: linear-gradient(90deg, #1a67f7 0%, #4f8cff 100%);
+  box-shadow: 0 8px 32px rgba(79, 140, 255, 0.18);
+}
+
+/* 버튼 아이콘/텍스트 */
+.homeIconOnly {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #4f8cff;
+}
+.homeLabel {
+  font-size: 1rem;
+  color: #22223b;
+}
+.guideIconOnly {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #4f8cff;
+  margin-left: 0.2rem;
+}
+.guideLabel {
+  font-size: 1.08rem;
+  font-weight: 600;
+  border-radius: 0.7rem;
+  letter-spacing: 0.02em;
+  margin-right: 0.2rem;
+}
+
+/* 가이드 오버레이/박스 */
+.guideOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(30, 41, 59, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.guideBox {
+  background: #fff;
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 32px rgba(79, 140, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 2.5rem 2rem;
+  max-width: 28rem;
+  width: 90vw;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.guideTitle {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 1.2rem;
+}
+.guideList {
+  font-size: 1.18rem;
+  margin-bottom: 1.7rem;
+  line-height: 1.8;
+}
+
+/* 기타 */
+.helpButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  transition: background 0.2s;
+  margin-left: 0.25rem;
+}
+.helpIcon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #4f8cff;
+}
