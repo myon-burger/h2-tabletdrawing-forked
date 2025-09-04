@@ -1,5 +1,6 @@
+// 공통 오버레이 컴포넌트
 import React from "react";
-import styles from "./ModalPage.module.css";
+import styles from "../styles/ModalPage.module.css";
 
 const ModalPage = ({
   children,
@@ -16,5 +17,4 @@ const ModalPage = ({
     </div>
   );
 };
-
 export default ModalPage;

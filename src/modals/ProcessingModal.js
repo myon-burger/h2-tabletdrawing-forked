@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import ModalPage from "./ModalPage";
+import ModalPage from "../pages/ModalPage";
 
 const ProcessingModal = ({ setCurrentPage, show }) => {
   useEffect(() => {

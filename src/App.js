@@ -1,22 +1,32 @@
+// 1. React 및 외부 라이브러리
 import React, { useState, useRef, useEffect, useCallback } from "react";
+
+// 2. 프로젝트 내부 페이지 컴포넌트
 import MainPage from "./pages/MainPage";
 import DrawingPage from "./pages/DrawingPage";
 import ProcessingPage from "./pages/ProcessingPage";
 import CompletePage from "./pages/CompletePage";
 
-const TIMER_SECONDS = 30; // 타이머 시간(초) - 이 줄만 수정하면 전체 적용
+// 3. 상수 정의
+const TIMER_SECONDS = 30; // 전체 타이머 시간(초)
 const DISABLE_SECONDS = 15; // 제출 버튼 비활성화 시간(초)
 
+/**
+ * App 컴포넌트
+ * - 페이지 전환, 타이머, 제출 버튼 상태 관리
+ */
 const App = () => {
+  // 페이지 및 UI 상태 관리
   const [currentPage, setCurrentPage] = useState("main");
   const [showGuide, setShowGuide] = useState(false);
   const [brushSize, setBrushSize] = useState(3);
   const [remainingTime, setRemainingTime] = useState(TIMER_SECONDS);
 
-  // 제출 버튼 비활성화 및 안내 모달 상태 전역 관리
+  // 제출 버튼 및 모달 상태
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
 
+  // 타이머 관리
   const timeoutRef = useRef(null);
   const resetTimeout = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -27,18 +37,12 @@ const App = () => {
     }, TIMER_SECONDS * 1000);
   }, []);
 
+  // 타이머 및 페이지 전환 관리
   useEffect(() => {
     if (currentPage === "main") return;
     resetTimeout();
     let intervalId = setInterval(() => {
-      setRemainingTime((prev) => {
-        if (prev > 0) {
-          console.log(`타이머 남은 시간: ${prev}초`);
-          return prev - 1;
-        } else {
-          return 0;
-        }
-      });
+      setRemainingTime((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -46,11 +50,10 @@ const App = () => {
     };
   }, [currentPage, resetTimeout]);
 
+  // 사용자 입력 시 타이머 리셋
   useEffect(() => {
     if (currentPage === "main") return;
-    const handleUserInput = () => {
-      resetTimeout();
-    };
+    const handleUserInput = () => resetTimeout();
     window.addEventListener("mousemove", handleUserInput);
     window.addEventListener("mousedown", handleUserInput);
     window.addEventListener("keydown", handleUserInput);
@@ -64,12 +67,12 @@ const App = () => {
     };
   }, [currentPage, resetTimeout]);
 
-  // 제출 버튼 동작 전역 처리
+  // 제출 버튼 동작 처리
   const handleSubmit = useCallback(() => {
     if (resetTimeout) resetTimeout();
     setCurrentPage("processing");
     setIsSubmitDisabled(true);
-    setTimeout(() => setIsSubmitDisabled(false), DISABLE_SECONDS * 1000); // 비활성화 시간 상수 사용
+    setTimeout(() => setIsSubmitDisabled(false), DISABLE_SECONDS * 1000);
   }, [resetTimeout]);
 
   return (

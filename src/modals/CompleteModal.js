@@ -1,5 +1,5 @@
 import React from "react";
-import ModalPage from "./ModalPage";
+import ModalPage from "../pages/ModalPage";
 import { RotateCcw } from "lucide-react";
 
 const CompleteModal = ({ setCurrentPage, show }) => {

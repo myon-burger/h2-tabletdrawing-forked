@@ -1,23 +1,29 @@
+// 외부 라이브러리
 import React, { useState, useEffect, useRef } from "react";
 import { Tldraw, useEditor, track, Box } from "@tldraw/tldraw";
-import { Flag, HelpCircle, Home } from "lucide-react";
-import guideContent from "../guideContent";
+import { Home, HelpCircle } from "lucide-react";
 import { ref, uploadBytes } from "firebase/storage";
-import { storage } from "../firebase";
-import SubmitDisabledModal from "./SubmitDisabledModal";
 import "tldraw/tldraw.css";
+
+// 내부 파일
+import guideContent from "../guideContent";
+import { storage } from "../firebase";
+import SubmitDisabledModal from "../modals/SubmitDisabledModal";
 import styles from "../styles/DrawingPage.module.css";
 
 // 테스트/실제 모드 설정
-
 const isTest = true;
 
-// 캔버스 크기 설정 (16:9 비율 권장)
+// 캔버스 및 캡처 영역 크기 상수
 export const DEFAULT_CANVAS_WIDTH = 1280;
 export const DEFAULT_CANVAS_HEIGHT = 720;
-export const SQUARE_SIZE = 500; // BoundDisplay, 캡쳐 영역
+export const SQUARE_SIZE = 500;
 
-// 동작 부분 분리
+/**
+ * 그림을 PNG로 내보내거나 Firebase에 업로드하는 함수
+ * @param {object} editor - tldraw 에디터 인스턴스
+ * @param {function} onSubmit - 제출 후 실행 콜백
+ */
 async function handleExport(editor, onSubmit) {
   const cameraOptions = editor.getCameraOptions();
   const box = cameraOptions?.constraints?.bounds || { x: 0, y: 0 };
@@ -26,7 +32,7 @@ async function handleExport(editor, onSubmit) {
     alert("그림을 그려주세요!!");
     return;
   }
-  // 캡쳐 영역도 정사각형
+  // 캡처 영역 지정
   const { blob } = await editor.toImage([...shapeIds], {
     format: "png",
     background: false,
@@ -54,6 +60,9 @@ async function handleExport(editor, onSubmit) {
   if (onSubmit) onSubmit();
 }
 
+/**
+ * 캔버스 제출/초기화 버튼 컴포넌트
+ */
 function ExportCanvasButton({ onSubmit, isSubmitDisabled, onDisabledClick }) {
   const editor = useEditor();
 
@@ -79,8 +88,7 @@ function ExportCanvasButton({ onSubmit, isSubmitDisabled, onDisabledClick }) {
         style={
           isSubmitDisabled
             ? {
-                // cursor: "not-allowed",
-                background: "linear-gradient(90deg, #d77a61 0%, #d95d77 100%)", // 🔴 차분한 붉은-핑크 계열
+                background: "linear-gradient(90deg, #d77a61 0%, #d95d77 100%)",
                 color: "#fff",
                 border: "none",
               }
@@ -96,6 +104,9 @@ function ExportCanvasButton({ onSubmit, isSubmitDisabled, onDisabledClick }) {
   );
 }
 
+/**
+ * 캡처 영역(정사각형) 표시 컴포넌트
+ */
 const BoundsDisplay = track(() => {
   const editor = useEditor();
   const cameraOptions = editor.getCameraOptions();
@@ -108,7 +119,6 @@ const BoundsDisplay = track(() => {
     },
   } = cameraOptions;
 
-  // BoundDisplay는 정사각형
   return (
     <div
       className={styles.boundsDisplay}
@@ -117,6 +127,9 @@ const BoundsDisplay = track(() => {
   );
 });
 
+/**
+ * 드로잉 페이지 메인 컴포넌트
+ */
 const DrawingPage = ({
   setCurrentPage,
   showGuide,
@@ -129,8 +142,7 @@ const DrawingPage = ({
   setShowSubmitModal,
   handleSubmit,
 }) => {
-  // const [showComplete, setShowComplete] = useState(false);
-  // 페이지 이동은 window.location 사용
+  // 윈도우/메뉴 크기 상태 관리
   const [windowSize, setWindowSize] = useState({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -138,6 +150,7 @@ const DrawingPage = ({
   const [menuHeight, setMenuHeight] = useState(0);
   const menuRef = useRef(null);
 
+  // 윈도우 리사이즈 핸들러
   useEffect(() => {
     const handleResize = () => {
       setWindowSize({
@@ -157,6 +170,7 @@ const DrawingPage = ({
     };
   }, []);
 
+  // tldraw 커스텀 컴포넌트 설정
   const components = {
     ActionsMenu: null,
     HelpMenu: null,
@@ -174,12 +188,13 @@ const DrawingPage = ({
     ),
   };
 
-  // 캔버스 크기: 상단에서 설정
+  // 캔버스 크기
   const canvasWidth = DEFAULT_CANVAS_WIDTH;
   const canvasHeight = DEFAULT_CANVAS_HEIGHT;
 
   return (
     <div className={styles.drawingPage}>
+      {/* 상단 메뉴바 */}
       <div ref={menuRef} className={styles.menuBar}>
         <div className={styles.menuTitle}>
           <h2 className={styles.titleText}>드로잉 캔버스</h2>
@@ -204,6 +219,7 @@ const DrawingPage = ({
         </div>
       </div>
 
+      {/* 드로잉 캔버스 영역 */}
       <div
         className={styles.canvasArea}
         style={{
@@ -218,7 +234,7 @@ const DrawingPage = ({
             constraints: {
               bounds: {
                 x: (canvasWidth - SQUARE_SIZE) / 2,
-                y: (canvasHeight - SQUARE_SIZE) / 2 - 60, // 60px 위로 이동
+                y: (canvasHeight - SQUARE_SIZE) / 2 - 60,
                 w: SQUARE_SIZE,
                 h: SQUARE_SIZE,
               },
@@ -240,35 +256,38 @@ const DrawingPage = ({
           }}
           overrides={{
             tools: (_editor, tools) => {
-              delete tools.text;
-              delete tools.note;
-              delete tools.arrow;
-              delete tools.label;
-              delete tools.frame;
-              delete tools.highlight;
-              delete tools.laser;
-              delete tools.asset;
-              delete tools.embed;
-              delete tools["arrow-down"];
-              delete tools["arrow-left"];
-              delete tools["arrow-right"];
-              delete tools["arrow-up"];
-              delete tools["check-box"];
-              delete tools.cloud;
-              delete tools.diamond;
-              delete tools.ellipse;
-              delete tools.heart;
-              delete tools.hexagon;
-              delete tools.octagon;
-              delete tools.oval;
-              delete tools.pentagon;
-              delete tools.rectangle;
-              delete tools.rhombus;
-              delete tools["rhombus-2"];
-              delete tools.star;
-              delete tools.trapezoid;
-              delete tools.triangle;
-              delete tools["x-box"];
+              // 불필요한 도구 제거
+              [
+                "text",
+                "note",
+                "arrow",
+                "label",
+                "frame",
+                "highlight",
+                "laser",
+                "asset",
+                "embed",
+                "arrow-down",
+                "arrow-left",
+                "arrow-right",
+                "arrow-up",
+                "check-box",
+                "cloud",
+                "diamond",
+                "ellipse",
+                "heart",
+                "hexagon",
+                "octagon",
+                "oval",
+                "pentagon",
+                "rectangle",
+                "rhombus",
+                "rhombus-2",
+                "star",
+                "trapezoid",
+                "triangle",
+                "x-box",
+              ].forEach((tool) => delete tools[tool]);
               return tools;
             },
           }}
@@ -276,6 +295,7 @@ const DrawingPage = ({
         />
       </div>
 
+      {/* 가이드 오버레이 */}
       {showGuide && (
         <div
           className={styles.guideOverlay}
@@ -297,6 +317,7 @@ const DrawingPage = ({
           </div>
         </div>
       )}
+      {/* 제출 불가 모달 */}
       {showSubmitModal && (
         <SubmitDisabledModal onClose={() => setShowSubmitModal(false)} />
       )}
