@@ -1,5 +1,6 @@
 // 1. React 및 외부 라이브러리
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import useQueueInfo from "./hooks/useQueueInfo";
 
 // 2. 프로젝트 내부 페이지 컴포넌트
 import MainPage from "./pages/MainPage";
@@ -9,7 +10,7 @@ import CompletePage from "./pages/CompletePage";
 
 // 3. 상수 정의
 const TIMER_SECONDS = 50; // 전체 타이머 시간(초)
-const DISABLE_SECONDS = 15; // 제출 버튼 비활성화 시간(초)
+// const DISABLE_SECONDS = 15; // 제출 버튼 비활성화 시간(초)
 
 /**
  * App 컴포넌트
@@ -23,8 +24,10 @@ const App = () => {
   const [remainingTime, setRemainingTime] = useState(TIMER_SECONDS);
 
   // 제출 버튼 및 모달 상태
-  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
+  // const [isSubmitDisabled, setIsSubmitDisabled] = useState(false); // 제출 비활성화 관련 주석 처리
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+
+  const { queueCount, queueTime } = useQueueInfo();
 
   // 타이머 관리
   const timeoutRef = useRef(null);
@@ -44,7 +47,7 @@ const App = () => {
     let intervalId = setInterval(() => {
       setRemainingTime((prev) => {
         const newTime = prev > 0 ? prev - 1 : 0;
-        console.log(`남은 시간: ${newTime}초`);
+        // console.log(`남은 시간: ${newTime}초`);
         return newTime;
       });
     }, 1000);
@@ -75,8 +78,8 @@ const App = () => {
   const handleSubmit = useCallback(() => {
     if (resetTimeout) resetTimeout();
     setCurrentPage("processing");
-    setIsSubmitDisabled(true);
-    setTimeout(() => setIsSubmitDisabled(false), DISABLE_SECONDS * 1000);
+    // setIsSubmitDisabled(true); // 제출 비활성화 관련 주석 처리
+    // setTimeout(() => setIsSubmitDisabled(false), DISABLE_SECONDS * 1000); // 제출 비활성화 관련 주석 처리
   }, [resetTimeout]);
 
   return (
@@ -86,6 +89,8 @@ const App = () => {
           setCurrentPage={setCurrentPage}
           showGuide={showGuide}
           setShowGuide={setShowGuide}
+          queueCount={queueCount}
+          queueTime={queueTime}
         />
       )}
       {currentPage === "drawing" && (
@@ -96,10 +101,11 @@ const App = () => {
           brushSize={brushSize}
           setBrushSize={setBrushSize}
           resetTimeout={resetTimeout}
-          isSubmitDisabled={isSubmitDisabled}
           showSubmitModal={showSubmitModal}
           setShowSubmitModal={setShowSubmitModal}
           handleSubmit={handleSubmit}
+          queueCount={queueCount}
+          queueTime={queueTime}
         />
       )}
       {currentPage === "processing" && (

@@ -1,23 +1,52 @@
 // 1. React 및 외부 라이브러리
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 // 2. 외부 UI/아이콘
 import { CheckCircle } from "lucide-react";
 
 // 3. 프로젝트 내부 코드
 import guideContent from "../guideContent";
+// import { db } from "../firebase";
+// import { collection, getDocs } from "firebase/firestore";
+import QueueInfo from "../components/QueueInfo";
 
 // 4. 스타일 및 리소스
 import styles from "../styles/MainPage.module.css";
 
-/**
- * MainPage 컴포넌트
- * - 메인 화면, 배경 영상, 시작하기 버튼, 가이드 오버레이
- */
-const MainPage = ({ setCurrentPage, showGuide, setShowGuide }) => {
+const WAIT_PER_ITEM = 90; // 초 (1분 30초)
+
+const MainPage = ({
+  setCurrentPage,
+  showGuide,
+  setShowGuide,
+  queueCount,
+  queueTime,
+}) => {
+  // useEffect(() => {
+  //   const fetchQueue = async () => {
+  //     try {
+  //       const snapshot = await getDocs(collection(db, "drawings"));
+  //       setQueueCount(snapshot.size);
+  //       setQueueTime(snapshot.size * WAIT_PER_ITEM);
+  //     } catch (err) {
+  //       setQueueCount(0);
+  //       setQueueTime(0);
+  //     }
+  //   };
+  //   fetchQueue();
+  // }, []);
+
+  // useEffect(() => {
+  //   if (queueTime > 0) {
+  //     const timer = setInterval(() => {
+  //       setQueueTime((prev) => (prev > 0 ? prev - 1 : 0));
+  //     }, 1000);
+  //     return () => clearInterval(timer);
+  //   }
+  // }, [queueTime]);
+
   // 가이드 오버레이 닫기
   const handleGuideClose = () => setShowGuide(false);
-
   // 가이드 확인 후 드로잉 페이지로 이동
   const handleGuideConfirm = () => {
     setShowGuide(false);
@@ -41,6 +70,7 @@ const MainPage = ({ setCurrentPage, showGuide, setShowGuide }) => {
             <p className={styles.subtitle}>당신만의 창작물을 만들어보세요</p>
           </div>
           <div className={styles.rightSection}>
+            <QueueInfo queueCount={queueCount} queueTime={queueTime} />
             <button
               onClick={() => setShowGuide(true)}
               className={styles.startButton}

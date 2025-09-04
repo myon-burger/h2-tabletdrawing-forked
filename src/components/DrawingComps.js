@@ -1,0 +1,188 @@
+// 드로잉 관련 주요 함수 및 컴포넌트 모음
+// - handleExport: 그림을 PNG로 내보내거나 Firebase Storage에 업로드
+// - ExportCanvasButton: 제출/초기화 버튼 UI
+// - BoundsDisplay: 캡처 영역(정사각형) 표시 UI
+import React, { useState } from "react";
+import { useEditor, track, Box } from "@tldraw/tldraw";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import {
+  // getFirestore,
+  collection,
+  addDoc,
+  serverTimestamp,
+} from "firebase/firestore";
+import { storage, db } from "../firebase";
+import styles from "../styles/DrawingPage.module.css";
+
+// 캡처 영역(정사각형) 크기
+export const SQUARE_SIZE = 500;
+// 테스트 모드 여부 (true: 다운로드, false: 업로드)
+const isTest = false;
+
+/**
+ * 그림을 PNG로 내보내거나 Firebase Storage에 업로드하는 함수
+ * @param {object} editor - tldraw 에디터 인스턴스
+ * @param {function} onSubmit - 제출 후 실행 콜백
+ */
+export async function handleExport(editor, onSubmit) {
+  // 1. 캡처 영역 및 도형 정보 추출
+  const cameraOptions = editor.getCameraOptions();
+  const box = cameraOptions?.constraints?.bounds || { x: 0, y: 0 };
+  const shapeIds = editor.getCurrentPageShapeIds();
+  if (shapeIds.size === 0) {
+    alert("그림을 그려주세요!!");
+    return;
+  }
+  // 2. 이미지로 변환 (PNG)
+  const { blob } = await editor.toImage([...shapeIds], {
+    format: "png",
+    background: false,
+    bounds: new Box(box.x + 32, box.y + 32, SQUARE_SIZE - 64, SQUARE_SIZE - 64),
+    pixelRatio: 1,
+  });
+
+  // 3. 실제로 그림이 있는지 픽셀 검사
+  const img = new Image();
+  img.src = URL.createObjectURL(blob);
+  await new Promise((resolve) => {
+    img.onload = resolve;
+  });
+
+  const canvas = document.createElement("canvas");
+  canvas.width = SQUARE_SIZE;
+  canvas.height = SQUARE_SIZE;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0);
+
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let hasDrawing = false;
+  for (let i = 3; i < imageData.length; i += 4) {
+    if (imageData[i] > 0) {
+      hasDrawing = true;
+      break;
+    }
+  }
+  URL.revokeObjectURL(img.src);
+
+  if (!hasDrawing) {
+    alert("영역 안에 그려주세요!!");
+    return;
+  }
+
+  // 1. onSubmit 먼저 실행 (페이지 전환 등)
+  if (onSubmit) onSubmit();
+
+  // 2. 나머지 동작은 비동기로 처리
+  setTimeout(async () => {
+    if (isTest) {
+      // 테스트 모드: PNG 다운로드
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "drawing.png";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } else {
+      // 실제 모드: Firebase Storage 업로드
+      const storageRef = ref(storage, `drawings/drawing_${Date.now()}.png`);
+      try {
+        await uploadBytes(storageRef, blob);
+        const url = await getDownloadURL(storageRef);
+        await addDoc(collection(db, "drawings"), {
+          imageUrl: url,
+          fileName: storageRef.name,
+          createdAt: serverTimestamp(),
+        });
+      } catch (err) {
+        console.error(err);
+        alert(`업로드 중 오류가 발생했습니다: ${err.message}`);
+      }
+    }
+  }, 0);
+}
+
+/**
+ * 캔버스 제출/초기화 버튼 컴포넌트
+ * - 새로 그리기: 현재 페이지의 모든 도형 삭제
+ * - 제출하기: handleExport 실행
+ * - 제출 불가 시 onDisabledClick 실행
+ * @param {function} onSubmit - 제출 후 실행 콜백
+ * @param {boolean} isSubmitDisabled - 제출 비활성화 여부
+ * @param {function} onDisabledClick - 제출 불가 시 실행 콜백
+ */
+export function ExportCanvasButton({
+  onSubmit,
+  // isSubmitDisabled,
+  // onDisabledClick,
+}) {
+  const editor = useEditor();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleClick = async () => {
+    // if (isSubmitDisabled) {
+    //   onDisabledClick();
+    // } else {
+    setIsLoading(true);
+    await handleExport(editor, () => {
+      if (onSubmit) onSubmit();
+      setIsLoading(false);
+    });
+    // }
+  };
+
+  return (
+    <div className={styles.buttonGroup}>
+      <button
+        className={styles.newDrawButton}
+        onClick={() => {
+          // 현재 페이지의 모든 도형 삭제
+          editor.deleteShapes(Array.from(editor.getCurrentPageShapeIds()));
+        }}
+      >
+        새로 그리기
+      </button>
+      <button
+        className={styles.submitButton}
+        onClick={handleClick}
+        disabled={isLoading}
+        // style={
+        //   isSubmitDisabled
+        //     ? {
+        //         background: "linear-gradient(90deg, #d77a61 0%, #d95d77 100%)",
+        //         color: "#fff",
+        //         border: "none",
+        //       }
+        //     : {}
+        // }
+        onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
+        onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
+        onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+      >
+        {isLoading ? "제출 중..." : "제출하기"}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * 캡처 영역(정사각형) 표시 컴포넌트
+ * - 드로잉 캔버스에서 실제 캡처될 영역을 시각적으로 표시
+ */
+export const BoundsDisplay = track(() => {
+  const editor = useEditor();
+  const cameraOptions = editor.getCameraOptions();
+
+  if (!cameraOptions.constraints) return null;
+
+  const {
+    constraints: {
+      bounds: { x, y },
+    },
+  } = cameraOptions;
+
+  return (
+    <div
+      className={styles.boundsDisplay}
+      style={{ top: y, left: x, width: SQUARE_SIZE, height: SQUARE_SIZE }}
+    />
+  );
+});
