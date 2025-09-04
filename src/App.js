@@ -8,7 +8,7 @@ import ProcessingPage from "./pages/ProcessingPage";
 import CompletePage from "./pages/CompletePage";
 
 // 3. 상수 정의
-const TIMER_SECONDS = 30; // 전체 타이머 시간(초)
+const TIMER_SECONDS = 50; // 전체 타이머 시간(초)
 const DISABLE_SECONDS = 15; // 제출 버튼 비활성화 시간(초)
 
 /**
@@ -23,7 +23,7 @@ const App = () => {
   const [remainingTime, setRemainingTime] = useState(TIMER_SECONDS);
 
   // 제출 버튼 및 모달 상태
-  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
 
   // 타이머 관리
@@ -42,7 +42,11 @@ const App = () => {
     if (currentPage === "main") return;
     resetTimeout();
     let intervalId = setInterval(() => {
-      setRemainingTime((prev) => (prev > 0 ? prev - 1 : 0));
+      setRemainingTime((prev) => {
+        const newTime = prev > 0 ? prev - 1 : 0;
+        console.log(`남은 시간: ${newTime}초`);
+        return newTime;
+      });
     }, 1000);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
