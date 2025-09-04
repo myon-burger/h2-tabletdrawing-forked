@@ -12,7 +12,7 @@ import SubmitDisabledModal from "../modals/SubmitDisabledModal";
 import styles from "../styles/DrawingPage.module.css";
 
 // 테스트/실제 모드 설정
-const isTest = true;
+const isTest = false;
 
 // 캔버스 및 캡처 영역 크기 상수
 export const DEFAULT_CANVAS_WIDTH = 1280;
@@ -39,6 +39,34 @@ async function handleExport(editor, onSubmit) {
     bounds: new Box(box.x + 32, box.y + 32, SQUARE_SIZE - 64, SQUARE_SIZE - 64),
     pixelRatio: 1,
   });
+
+  // 픽셀 검사 추가
+  const img = new Image();
+  img.src = URL.createObjectURL(blob);
+  await new Promise((resolve) => {
+    img.onload = resolve;
+  });
+
+  const canvas = document.createElement("canvas");
+  canvas.width = SQUARE_SIZE;
+  canvas.height = SQUARE_SIZE;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0);
+
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let hasDrawing = false;
+  for (let i = 3; i < imageData.length; i += 4) {
+    if (imageData[i] > 0) {
+      hasDrawing = true;
+      break;
+    }
+  }
+  URL.revokeObjectURL(img.src);
+
+  if (!hasDrawing) {
+    alert("영역 안에 그려주세요!!");
+    return;
+  }
 
   if (isTest) {
     // 테스트 모드: 다운로드
@@ -143,6 +171,7 @@ const DrawingPage = ({
   handleSubmit,
 }) => {
   // 윈도우/메뉴 크기 상태 관리
+  const [editorInstance, setEditorInstance] = useState(null);
   const [windowSize, setWindowSize] = useState({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -252,6 +281,7 @@ const DrawingPage = ({
           }}
           forceMobile
           onMount={(editor) => {
+            setEditorInstance(editor);
             editor.setCurrentTool("draw");
           }}
           overrides={{

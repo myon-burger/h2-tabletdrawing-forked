@@ -36,14 +36,18 @@ const MainPage = ({ setCurrentPage, showGuide, setShowGuide }) => {
       />
       <div className={styles.contentWrapper}>
         <div className={styles.leftArea}>
-          <h1 className={styles.title}>미디어 아트 스튜디오</h1>
-          <p className={styles.subtitle}>당신만의 창작물을 만들어보세요</p>
-          <button
-            onClick={() => setShowGuide(true)}
-            className={styles.startButton}
-          >
-            시작하기
-          </button>
+          <div className={styles.leftSection}>
+            <h1 className={styles.title}>미디어 아트 스튜디오</h1>
+            <p className={styles.subtitle}>당신만의 창작물을 만들어보세요</p>
+          </div>
+          <div className={styles.rightSection}>
+            <button
+              onClick={() => setShowGuide(true)}
+              className={styles.startButton}
+            >
+              시작하기
+            </button>
+          </div>
           {/* 가이드 오버레이 */}
           {showGuide && (
             <div className={styles.guideOverlay} onClick={handleGuideClose}>

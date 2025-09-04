@@ -23,7 +23,7 @@ const App = () => {
   const [remainingTime, setRemainingTime] = useState(TIMER_SECONDS);
 
   // 제출 버튼 및 모달 상태
-  const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
 
   // 타이머 관리
