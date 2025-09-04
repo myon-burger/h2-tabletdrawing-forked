@@ -10,7 +10,7 @@ import guideContent from "../guideContent";
 // import { collection, getDocs } from "firebase/firestore";
 import QueueInfo from "../components/QueueInfo";
 import SubmitDisabledModal from "../modals/SubmitDisabledModal";
-import { MAX_SUBMIT_COUNT } from "../hooks/useQueueInfo";
+import { MAX_SUBMIT_COUNT } from "../constants/common";
 
 // 4. 스타일 및 리소스
 import styles from "../styles/MainPage.module.css";

@@ -9,15 +9,14 @@ import "tldraw/tldraw.css";
 import guideContent from "../guideContent";
 // import SubmitDisabledModal from "../modals/SubmitDisabledModal";
 import styles from "../styles/DrawingPage.module.css";
-import {
-  ExportCanvasButton,
-  BoundsDisplay,
-  SQUARE_SIZE,
-} from "../components/DrawingComps";
+import { ExportCanvasButton, BoundsDisplay } from "../components/DrawingComps";
 import QueueInfo from "../components/QueueInfo";
 
-export const DEFAULT_CANVAS_WIDTH = 1280;
-export const DEFAULT_CANVAS_HEIGHT = 720;
+import {
+  DEFAULT_CANVAS_WIDTH,
+  DEFAULT_CANVAS_HEIGHT,
+  SQUARE_SIZE,
+} from "../constants/common";
 
 /**
  * 드로잉 페이지 메인 컴포넌트

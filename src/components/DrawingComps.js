@@ -14,10 +14,7 @@ import {
 import { storage, db } from "../firebase";
 import styles from "../styles/DrawingPage.module.css";
 
-// 캡처 영역(정사각형) 크기
-export const SQUARE_SIZE = 500;
-// 테스트 모드 여부 (true: 다운로드, false: 업로드)
-const isTest = false;
+import { SQUARE_SIZE, isTest } from "../constants/common";
 
 /**
  * 캔버스 제출/초기화 버튼 컴포넌트

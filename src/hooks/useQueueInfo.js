@@ -2,9 +2,7 @@ import { useState, useEffect } from "react";
 import { db } from "../firebase";
 import { collection, getDocs } from "firebase/firestore";
 
-export const WAIT_PER_ITEM = 90; // 영상 길이
-export const MAX_SUBMIT_COUNT = 1; // 최대 제출 개수(개)
-const REFRESH_INTERVAL = 100; // 초마다 갱신
+import { WAIT_PER_ITEM, REFRESH_INTERVAL } from "../constants/common";
 
 export default function useQueueInfo() {
   const [queueCount, setQueueCount] = useState(0);

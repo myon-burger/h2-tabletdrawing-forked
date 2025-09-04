@@ -9,8 +9,7 @@ import ProcessingPage from "./pages/ProcessingPage";
 import CompletePage from "./pages/CompletePage";
 
 // 3. 상수 정의
-const TIMER_SECONDS = 50; // 전체 타이머 시간(초)
-// const DISABLE_COUNT = 15; // 제출 버튼 비활성화 개수(개)
+import { TIMER_SECONDS } from "./constants/common";
 
 /**
  * App 컴포넌트
