@@ -27,6 +27,7 @@
     "build": "react-scripts build && npx cap sync",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
+    "android": "npx cap add android",
     "studio": "npx cap open android"
   },
   "eslintConfig": {
