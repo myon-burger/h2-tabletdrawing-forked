@@ -215,9 +215,6 @@ const DrawingPage = ({
           </div>
         </div>
       )}
-      {/* {showSubmitModal && (
-        <SubmitDisabledModal onClose={() => setShowSubmitModal(false)} />
-      )} */}
     </div>
   );
 };

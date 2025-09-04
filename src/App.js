@@ -10,7 +10,7 @@ import CompletePage from "./pages/CompletePage";
 
 // 3. 상수 정의
 const TIMER_SECONDS = 50; // 전체 타이머 시간(초)
-// const DISABLE_SECONDS = 15; // 제출 버튼 비활성화 시간(초)
+// const DISABLE_COUNT = 15; // 제출 버튼 비활성화 개수(개)
 
 /**
  * App 컴포넌트
@@ -24,7 +24,7 @@ const App = () => {
   const [remainingTime, setRemainingTime] = useState(TIMER_SECONDS);
 
   // 제출 버튼 및 모달 상태
-  // const [isSubmitDisabled, setIsSubmitDisabled] = useState(false); // 제출 비활성화 관련 주석 처리
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false); // 제출 비활성화 관련 주석 처리
   const [showSubmitModal, setShowSubmitModal] = useState(false);
 
   const { queueCount, queueTime } = useQueueInfo();

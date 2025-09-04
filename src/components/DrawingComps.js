@@ -20,6 +20,69 @@ export const SQUARE_SIZE = 500;
 const isTest = false;
 
 /**
+ * 캔버스 제출/초기화 버튼 컴포넌트
+ * - 새로 그리기: 현재 페이지의 모든 도형 삭제
+ * - 제출하기: handleExport 실행
+ * - 제출 불가 시 onDisabledClick 실행
+ * @param {function} onSubmit - 제출 후 실행 콜백
+ * @param {boolean} isSubmitDisabled - 제출 비활성화 여부
+ * @param {function} onDisabledClick - 제출 불가 시 실행 콜백
+ */
+export function ExportCanvasButton({
+  onSubmit,
+  // isSubmitDisabled,
+  // onDisabledClick,
+}) {
+  const editor = useEditor();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleClick = async () => {
+    // if (isSubmitDisabled) {
+    //   onDisabledClick();
+    // } else {
+    setIsLoading(true);
+    await handleExport(editor, () => {
+      if (onSubmit) onSubmit();
+      setIsLoading(false);
+    });
+    // }
+  };
+
+  return (
+    <div className={styles.buttonGroup}>
+      <button
+        className={styles.newDrawButton}
+        onClick={() => {
+          // 현재 페이지의 모든 도형 삭제
+          editor.deleteShapes(Array.from(editor.getCurrentPageShapeIds()));
+        }}
+      >
+        새로 그리기
+      </button>
+      <button
+        className={styles.submitButton}
+        onClick={handleClick}
+        disabled={isLoading}
+        // style={
+        //   isSubmitDisabled
+        //     ? {
+        //         background: "linear-gradient(90deg, #d77a61 0%, #d95d77 100%)",
+        //         color: "#fff",
+        //         border: "none",
+        //       }
+        //     : {}
+        // }
+        onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
+        onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
+        onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+      >
+        {isLoading ? "제출 중..." : "제출하기"}
+      </button>
+    </div>
+  );
+}
+
+/**
  * 그림을 PNG로 내보내거나 Firebase Storage에 업로드하는 함수
  * @param {object} editor - tldraw 에디터 인스턴스
  * @param {function} onSubmit - 제출 후 실행 콜백
@@ -98,69 +161,6 @@ export async function handleExport(editor, onSubmit) {
       }
     }
   }, 0);
-}
-
-/**
- * 캔버스 제출/초기화 버튼 컴포넌트
- * - 새로 그리기: 현재 페이지의 모든 도형 삭제
- * - 제출하기: handleExport 실행
- * - 제출 불가 시 onDisabledClick 실행
- * @param {function} onSubmit - 제출 후 실행 콜백
- * @param {boolean} isSubmitDisabled - 제출 비활성화 여부
- * @param {function} onDisabledClick - 제출 불가 시 실행 콜백
- */
-export function ExportCanvasButton({
-  onSubmit,
-  // isSubmitDisabled,
-  // onDisabledClick,
-}) {
-  const editor = useEditor();
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleClick = async () => {
-    // if (isSubmitDisabled) {
-    //   onDisabledClick();
-    // } else {
-    setIsLoading(true);
-    await handleExport(editor, () => {
-      if (onSubmit) onSubmit();
-      setIsLoading(false);
-    });
-    // }
-  };
-
-  return (
-    <div className={styles.buttonGroup}>
-      <button
-        className={styles.newDrawButton}
-        onClick={() => {
-          // 현재 페이지의 모든 도형 삭제
-          editor.deleteShapes(Array.from(editor.getCurrentPageShapeIds()));
-        }}
-      >
-        새로 그리기
-      </button>
-      <button
-        className={styles.submitButton}
-        onClick={handleClick}
-        disabled={isLoading}
-        // style={
-        //   isSubmitDisabled
-        //     ? {
-        //         background: "linear-gradient(90deg, #d77a61 0%, #d95d77 100%)",
-        //         color: "#fff",
-        //         border: "none",
-        //       }
-        //     : {}
-        // }
-        onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
-        onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
-        onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-      >
-        {isLoading ? "제출 중..." : "제출하기"}
-      </button>
-    </div>
-  );
 }
 
 /**

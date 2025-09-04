@@ -1,7 +1,9 @@
 import React from "react";
 import styles from "../styles/DrawingPage.module.css";
+import QueueInfo from "../components/QueueInfo";
+import { MAX_SUBMIT_COUNT } from "../hooks/useQueueInfo";
 
-const SubmitDisabledModal = ({ onClose }) => (
+const SubmitDisabledModal = ({ onClose, queueCount, queueTime }) => (
   <div className={styles.guideOverlay} onClick={onClose}>
     <div
       className={styles.guideBox}
@@ -35,12 +37,12 @@ const SubmitDisabledModal = ({ onClose }) => (
           lineHeight: 1.6,
         }}
       >
-        현재 다른 분의 작품이 재생되고 있습니다.
+        너무 많은 작품이 재생되고 있어요!
         <br />
-        잠시만 기다려주세요!
-        <br />곧 제출이 가능합니다.
+        대기열이 <strong>{MAX_SUBMIT_COUNT}</strong>개 이하일 때만 시작할 수
+        있습니다.
       </p>
-
+      <QueueInfo queueCount={queueCount} queueTime={queueTime} />
       <button
         onClick={onClose}
         className={styles.guideConfirmButton}

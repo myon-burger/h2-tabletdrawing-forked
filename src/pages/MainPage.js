@@ -9,11 +9,11 @@ import guideContent from "../guideContent";
 // import { db } from "../firebase";
 // import { collection, getDocs } from "firebase/firestore";
 import QueueInfo from "../components/QueueInfo";
+import SubmitDisabledModal from "../modals/SubmitDisabledModal";
+import { MAX_SUBMIT_COUNT } from "../hooks/useQueueInfo";
 
 // 4. 스타일 및 리소스
 import styles from "../styles/MainPage.module.css";
-
-const WAIT_PER_ITEM = 90; // 초 (1분 30초)
 
 const MainPage = ({
   setCurrentPage,
@@ -22,6 +22,8 @@ const MainPage = ({
   queueCount,
   queueTime,
 }) => {
+  const [showQueueModal, setShowQueueModal] = useState(false);
+
   // useEffect(() => {
   //   const fetchQueue = async () => {
   //     try {
@@ -53,6 +55,14 @@ const MainPage = ({
     setCurrentPage("drawing");
   };
 
+  const handleStartClick = () => {
+    if (queueCount >= MAX_SUBMIT_COUNT) {
+      setShowQueueModal(true);
+    } else {
+      setShowGuide(true);
+    }
+  };
+
   return (
     <div className={styles.mainPage}>
       {/* 배경 영상 */}
@@ -71,10 +81,7 @@ const MainPage = ({
           </div>
           <div className={styles.rightSection}>
             <QueueInfo queueCount={queueCount} queueTime={queueTime} />
-            <button
-              onClick={() => setShowGuide(true)}
-              className={styles.startButton}
-            >
+            <button onClick={handleStartClick} className={styles.startButton}>
               시작하기
             </button>
           </div>
@@ -111,6 +118,13 @@ const MainPage = ({
           )}
         </div>
       </div>
+      {showQueueModal && (
+        <SubmitDisabledModal
+          onClose={() => setShowQueueModal(false)}
+          queueCount={queueCount}
+          queueTime={queueTime}
+        />
+      )}
     </div>
   );
 };
