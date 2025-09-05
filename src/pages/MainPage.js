@@ -5,12 +5,10 @@ import React, { useEffect, useState } from "react";
 import { CheckCircle } from "lucide-react";
 
 // 3. 프로젝트 내부 코드
-import guideContent from "../guideContent";
-// import { db } from "../firebase";
-// import { collection, getDocs } from "firebase/firestore";
+import GuideModal from "../modals/GuideModal";
 import QueueInfo from "../components/QueueInfo";
 import SubmitDisabledModal from "../modals/SubmitDisabledModal";
-import { MAX_SUBMIT_COUNT } from "../constants/common";
+import { MAX_SUBMIT_COUNT } from "../constants";
 
 // 4. 스타일 및 리소스
 import styles from "../styles/MainPage.module.css";
@@ -23,29 +21,6 @@ const MainPage = ({
   queueTime,
 }) => {
   const [showQueueModal, setShowQueueModal] = useState(false);
-
-  // useEffect(() => {
-  //   const fetchQueue = async () => {
-  //     try {
-  //       const snapshot = await getDocs(collection(db, "drawings"));
-  //       setQueueCount(snapshot.size);
-  //       setQueueTime(snapshot.size * WAIT_PER_ITEM);
-  //     } catch (err) {
-  //       setQueueCount(0);
-  //       setQueueTime(0);
-  //     }
-  //   };
-  //   fetchQueue();
-  // }, []);
-
-  // useEffect(() => {
-  //   if (queueTime > 0) {
-  //     const timer = setInterval(() => {
-  //       setQueueTime((prev) => (prev > 0 ? prev - 1 : 0));
-  //     }, 1000);
-  //     return () => clearInterval(timer);
-  //   }
-  // }, [queueTime]);
 
   // 가이드 오버레이 닫기
   const handleGuideClose = () => setShowGuide(false);
@@ -67,7 +42,7 @@ const MainPage = ({
     <div className={styles.mainPage}>
       {/* 배경 영상 */}
       <video
-        src={require("../video/test.mp4")}
+        src={process.env.PUBLIC_URL + "/video/test.mp4"}
         className={styles.bgVideo}
         autoPlay
         muted
@@ -86,36 +61,7 @@ const MainPage = ({
             </button>
           </div>
           {/* 가이드 오버레이 */}
-          {showGuide && (
-            <div className={styles.guideOverlay} onClick={handleGuideClose}>
-              <div
-                className={styles.guideModal}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  className={styles.guideCloseButton}
-                  onClick={handleGuideClose}
-                  aria-label="닫기"
-                >
-                  ×
-                </button>
-                <h3 className={styles.guideTitle}>사용 가이드</h3>
-                <ul className={styles.guideList}>
-                  {guideContent.map((item, idx) => (
-                    <li key={idx}>
-                      <span className={styles.guideListIcon}>💡</span> {item}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  onClick={handleGuideConfirm}
-                  className={styles.guideConfirmButton}
-                >
-                  확인 <CheckCircle className={styles.guideCheckIcon} />
-                </button>
-              </div>
-            </div>
-          )}
+          {showGuide && <GuideModal onClose={handleGuideConfirm} />}
         </div>
       </div>
       {showQueueModal && (

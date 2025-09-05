@@ -6,17 +6,20 @@ import { Home, HelpCircle } from "lucide-react";
 import "tldraw/tldraw.css";
 
 // 내부 파일
-import guideContent from "../guideContent";
+import GuideModal from "../modals/GuideModal";
 // import SubmitDisabledModal from "../modals/SubmitDisabledModal";
 import styles from "../styles/DrawingPage.module.css";
 import { ExportCanvasButton, BoundsDisplay } from "../components/DrawingComps";
+import WarningModal from "../modals/WarningModal";
 import QueueInfo from "../components/QueueInfo";
+import ProcessingModal from "../modals/ProcessingModal";
 
+// 상수 관련
 import {
   DEFAULT_CANVAS_WIDTH,
   DEFAULT_CANVAS_HEIGHT,
   SQUARE_SIZE,
-} from "../constants/common";
+} from "../constants";
 
 /**
  * 드로잉 페이지 메인 컴포넌트
@@ -25,17 +28,13 @@ const DrawingPage = ({
   setCurrentPage,
   showGuide,
   setShowGuide,
-  // brushSize,
-  // setBrushSize,
-  // resetTimeout,
-  // isSubmitDisabled,
-  // showSubmitModal,
-  // setShowSubmitModal,
   handleSubmit,
   queueCount,
   queueTime,
 }) => {
   const [editorInstance, setEditorInstance] = useState(null);
+  const [warningMessage, setWarningMessage] = useState();
+  const [processingOpen, setProcessingOpen] = useState(false);
   // 윈도우/메뉴 크기 상태 관리
 
   // const [windowSize, setWindowSize] = useState({
@@ -66,6 +65,20 @@ const DrawingPage = ({
   // }, []);
 
   // tldraw 커스텀 컴포넌트 설정
+  // handleSubmit 래핑: 제출 시 모달 띄우고, 3초 후 complete로 이동(실제 매칭 API 호출로 대체 가능)
+  const handleSubmitWithProcessing = (error, imageDataUrl) => {
+    if (!error && imageDataUrl) {
+      setProcessingOpen(true);
+      setTimeout(() => {
+        setProcessingOpen(false);
+        handleSubmit(error, imageDataUrl); // imageDataUrl 저장
+        setCurrentPage("complete"); // 여기서 complete로 이동!
+      }, 3000);
+    } else {
+      handleSubmit(error, imageDataUrl);
+    }
+  };
+
   const components = {
     ActionsMenu: null,
     HelpMenu: null,
@@ -76,9 +89,9 @@ const DrawingPage = ({
     SharePanel: (props) => (
       <ExportCanvasButton
         {...props}
-        onSubmit={handleSubmit}
-        // isSubmitDisabled={isSubmitDisabled}
-        // onDisabledClick={() => setShowSubmitModal(true)}
+        onSubmit={handleSubmitWithProcessing}
+        setWarningMessage={setWarningMessage}
+        isSubmitDisabled={!!warningMessage}
       />
     ),
   };
@@ -89,6 +102,16 @@ const DrawingPage = ({
 
   return (
     <div className={styles.drawingPage}>
+      <ProcessingModal open={processingOpen} />
+      {/* 경고 메세지 */}
+      {warningMessage && (
+        <WarningModal
+          message={warningMessage}
+          onClose={() => setWarningMessage(undefined)}
+        />
+      )}
+      {/* 가이드 모달 */}
+      {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
       {/* 상단 메뉴바 */}
       <div className={styles.menuBar}>
         <div className={styles.menuTitle}>
@@ -192,28 +215,6 @@ const DrawingPage = ({
           components={components}
         />
       </div>
-      {/* 가이드 오버레이 */}
-      {showGuide && (
-        <div
-          className={styles.guideOverlay}
-          onClick={() => setShowGuide(false)}
-        >
-          <div className={styles.guideBox} onClick={(e) => e.stopPropagation()}>
-            <h3 className={styles.guideTitle}>사용 가이드</h3>
-            <ul className={styles.guideList}>
-              {guideContent.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-            <button
-              onClick={() => setShowGuide(false)}
-              className={styles.guideConfirmButton}
-            >
-              확인
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

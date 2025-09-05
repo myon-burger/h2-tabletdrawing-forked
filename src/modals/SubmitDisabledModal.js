@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "../styles/DrawingPage.module.css";
 import QueueInfo from "../components/QueueInfo";
-import { MAX_SUBMIT_COUNT } from "../constants/common";
+import { MAX_SUBMIT_COUNT } from "../constants";
 
 const SubmitDisabledModal = ({ onClose, queueCount, queueTime }) => (
   <div className={styles.guideOverlay} onClick={onClose}>

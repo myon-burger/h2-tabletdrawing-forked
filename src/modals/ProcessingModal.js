@@ -1,45 +1,53 @@
-import React, { useEffect } from "react";
-import ModalPage from "../pages/ModalPage";
+import React from "react";
 
-const ProcessingModal = ({ setCurrentPage, show }) => {
-  useEffect(() => {
-    if (!show) return;
-    const timer = setTimeout(() => {
-      setCurrentPage("complete");
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [setCurrentPage, show]);
-
+const ProcessingModal = ({ open, message }) => {
+  if (!open) return null;
   return (
-    <ModalPage show={show}>
-      <div style={{ textAlign: "center" }}>
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100vw",
+        height: "100vh",
+        background: "rgba(0,0,0,0.4)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 1000,
+      }}
+    >
+      <div
+        style={{
+          background: "white",
+          borderRadius: 16,
+          padding: "2.5rem 2rem 2rem 2rem",
+          minWidth: 320,
+          textAlign: "center",
+          boxShadow: "0 4px 24px rgba(0,0,0,0.15)",
+        }}
+      >
         <div
           style={{
             animation: "spin 1s linear infinite",
             borderRadius: "9999px",
-            height: "8rem",
-            width: "8rem",
-            borderBottom: "8px solid #4f8cff",
-            margin: "0 auto 2rem auto",
+            height: "5rem",
+            width: "5rem",
+            borderBottom: "8px solid #6366f1",
+            margin: "0 auto 1.5rem auto",
           }}
         ></div>
         <h2
-          style={{
-            fontSize: "2.5rem",
-            fontWeight: "bold",
-            marginBottom: "1rem",
-          }}
+          style={{ fontSize: "1.5rem", fontWeight: "bold", marginBottom: 12 }}
         >
-          미디어아트 생성 중
+          {message || "미디어아트 생성 중"}
         </h2>
-        <p style={{ fontSize: "1.25rem", opacity: 0.8 }}>
+        <p style={{ fontSize: "1.1rem", opacity: 0.8 }}>
           잠시만 기다려주세요...
         </p>
+        <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
       </div>
-      <style>
-        {`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}
-      </style>
-    </ModalPage>
+    </div>
   );
 };
 

@@ -9,7 +9,7 @@ import ProcessingPage from "./pages/ProcessingPage";
 import CompletePage from "./pages/CompletePage";
 
 // 3. 상수 정의
-import { TIMER_SECONDS } from "./constants/common";
+import { TIMER_SECONDS } from "./constants";
 
 /**
  * App 컴포넌트
@@ -21,9 +21,10 @@ const App = () => {
   const [showGuide, setShowGuide] = useState(false);
   const [brushSize, setBrushSize] = useState(3);
   const [remainingTime, setRemainingTime] = useState(TIMER_SECONDS);
+  const [submitImageUrl, setSubmitImageUrl] = useState(null); // 추가: 제출 이미지 상태
 
   // 제출 버튼 및 모달 상태
-  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false); // 제출 비활성화 관련 주석 처리
+  // const [isSubmitDisabled, setIsSubmitDisabled] = useState(false); // 제출 비활성화 관련 주석 처리
   const [showSubmitModal, setShowSubmitModal] = useState(false);
 
   const { queueCount, queueTime } = useQueueInfo();
@@ -74,12 +75,18 @@ const App = () => {
   }, [currentPage, resetTimeout]);
 
   // 제출 버튼 동작 처리
-  const handleSubmit = useCallback(() => {
-    if (resetTimeout) resetTimeout();
-    setCurrentPage("processing");
-    // setIsSubmitDisabled(true); // 제출 비활성화 관련 주석 처리
-    // setTimeout(() => setIsSubmitDisabled(false), DISABLE_SECONDS * 1000); // 제출 비활성화 관련 주석 처리
-  }, [resetTimeout]);
+  // imageDataUrl만 저장, 페이지 이동은 DrawingPage에서 처리
+  const handleSubmit = useCallback(
+    (error, imageDataUrl) => {
+      if (resetTimeout) resetTimeout();
+      if (!error && imageDataUrl) {
+        setSubmitImageUrl(imageDataUrl);
+        // setCurrentPage("complete"); // 페이지 이동은 DrawingPage에서
+      }
+      // error가 있으면 경고는 DrawingPage에서 처리
+    },
+    [resetTimeout]
+  );
 
   return (
     <div style={{ userSelect: "none" }}>
@@ -107,13 +114,12 @@ const App = () => {
           queueTime={queueTime}
         />
       )}
-      {currentPage === "processing" && (
-        <ProcessingPage setCurrentPage={setCurrentPage} />
-      )}
+      {/* processing 페이지 분기 제거: 모달로 대체됨 */}
       {currentPage === "complete" && (
         <CompletePage
           setCurrentPage={setCurrentPage}
           resetTimeout={resetTimeout}
+          imageUrl={submitImageUrl}
         />
       )}
     </div>

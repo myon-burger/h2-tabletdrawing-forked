@@ -14,7 +14,7 @@ import {
 import { storage, db } from "../firebase";
 import styles from "../styles/DrawingPage.module.css";
 
-import { SQUARE_SIZE, isTest } from "../constants/common";
+import { SQUARE_SIZE, isTest } from "../constants";
 
 /**
  * 캔버스 제출/초기화 버튼 컴포넌트
@@ -27,22 +27,23 @@ import { SQUARE_SIZE, isTest } from "../constants/common";
  */
 export function ExportCanvasButton({
   onSubmit,
-  // isSubmitDisabled,
+  setWarningMessage,
+  isSubmitDisabled = false,
   // onDisabledClick,
 }) {
   const editor = useEditor();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isPending, setIsPending] = useState(false);
 
   const handleClick = async () => {
-    // if (isSubmitDisabled) {
-    //   onDisabledClick();
-    // } else {
-    setIsLoading(true);
-    await handleExport(editor, () => {
-      if (onSubmit) onSubmit();
-      setIsLoading(false);
+    setIsPending(true);
+    await handleExport(editor, (msg, dataUrl) => {
+      if (typeof msg === "string") {
+        if (setWarningMessage) setWarningMessage(msg);
+        setIsPending(false);
+        return;
+      }
+      if (onSubmit) onSubmit(msg, dataUrl); // 인자 그대로 전달!
     });
-    // }
   };
 
   return (
@@ -50,7 +51,6 @@ export function ExportCanvasButton({
       <button
         className={styles.newDrawButton}
         onClick={() => {
-          // 현재 페이지의 모든 도형 삭제
           editor.deleteShapes(Array.from(editor.getCurrentPageShapeIds()));
         }}
       >
@@ -59,21 +59,12 @@ export function ExportCanvasButton({
       <button
         className={styles.submitButton}
         onClick={handleClick}
-        disabled={isLoading}
-        // style={
-        //   isSubmitDisabled
-        //     ? {
-        //         background: "linear-gradient(90deg, #d77a61 0%, #d95d77 100%)",
-        //         color: "#fff",
-        //         border: "none",
-        //       }
-        //     : {}
-        // }
+        disabled={isPending || isSubmitDisabled}
         onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
         onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
         onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
       >
-        {isLoading ? "제출 중..." : "제출하기"}
+        제출하기
       </button>
     </div>
   );
@@ -85,12 +76,14 @@ export function ExportCanvasButton({
  * @param {function} onSubmit - 제출 후 실행 콜백
  */
 export async function handleExport(editor, onSubmit) {
+  // 스토리지/DB 경로 상수 (함수 내부에서만 사용, 항상 동일)
+  const DRAWINGS_PATH = "drawings";
   // 1. 캡처 영역 및 도형 정보 추출
   const cameraOptions = editor.getCameraOptions();
   const box = cameraOptions?.constraints?.bounds || { x: 0, y: 0 };
   const shapeIds = editor.getCurrentPageShapeIds();
   if (shapeIds.size === 0) {
-    alert("그림을 그려주세요!!");
+    if (onSubmit) onSubmit("그림을 그려주세요!!");
     return;
   }
   // 2. 이미지로 변환 (PNG)
@@ -101,7 +94,7 @@ export async function handleExport(editor, onSubmit) {
     pixelRatio: 1,
   });
 
-  // 3. 실제로 그림이 있는지 픽셀 검사
+  // 3. 실제로 그림이 있는지 픽셀 검사 및 DataURL 변환
   const img = new Image();
   img.src = URL.createObjectURL(blob);
   await new Promise((resolve) => {
@@ -125,12 +118,16 @@ export async function handleExport(editor, onSubmit) {
   URL.revokeObjectURL(img.src);
 
   if (!hasDrawing) {
-    alert("영역 안에 그려주세요!!");
+    if (onSubmit) onSubmit("영역 안에 그려주세요!!");
     return;
   }
 
-  // 1. onSubmit 먼저 실행 (페이지 전환 등)
-  if (onSubmit) onSubmit();
+  // DataURL 변환 후 onSubmit 호출
+  const reader = new FileReader();
+  reader.onloadend = () => {
+    if (onSubmit) onSubmit(null, reader.result);
+  };
+  reader.readAsDataURL(blob);
 
   // 2. 나머지 동작은 비동기로 처리
   setTimeout(async () => {
@@ -143,11 +140,14 @@ export async function handleExport(editor, onSubmit) {
       URL.revokeObjectURL(link.href);
     } else {
       // 실제 모드: Firebase Storage 업로드
-      const storageRef = ref(storage, `drawings/drawing_${Date.now()}.png`);
+      const storageRef = ref(
+        storage,
+        `${DRAWINGS_PATH}/drawing_${Date.now()}.png`
+      );
       try {
         await uploadBytes(storageRef, blob);
         const url = await getDownloadURL(storageRef);
-        await addDoc(collection(db, "drawings"), {
+        await addDoc(collection(db, DRAWINGS_PATH), {
           imageUrl: url,
           fileName: storageRef.name,
           createdAt: serverTimestamp(),
