@@ -64,11 +64,17 @@ const DrawingPage = ({
   //   };
   // }, []);
 
-  // tldraw 커스텀 컴포넌트 설정
-  // handleSubmit 래핑: 제출 시 모달 띄우고, 3초 후 complete로 이동(실제 매칭 API 호출로 대체 가능)
+  // 제출 이미지 URL을 App에서 prop으로 받아옴
+  const [imageDataUrl, setImageDataUrl] = useState(null);
+
+  // ExportCanvasButton에서 onSubmit 호출 시 imageDataUrl 저장
   const handleSubmitWithProcessing = (error, imageDataUrl) => {
     handleSubmit(error, imageDataUrl);
     setCurrentPage("complete");
+  };
+
+  const setImageUrl = (imageUrl) => {
+    setImageDataUrl(imageUrl);
   };
 
   const components = {
@@ -85,6 +91,7 @@ const DrawingPage = ({
         setProcessingOpen={setProcessingOpen}
         setWarningMessage={setWarningMessage}
         isSubmitDisabled={!!warningMessage}
+        setImageUrl={setImageUrl}
       />
     ),
   };
@@ -95,7 +102,7 @@ const DrawingPage = ({
 
   return (
     <div className={styles.drawingPage}>
-      <ProcessingModal open={processingOpen} />
+      <ProcessingModal open={processingOpen} imageUrl={imageDataUrl} />
       {/* 경고 메세지 */}
       {warningMessage && (
         <WarningModal
@@ -167,11 +174,18 @@ const DrawingPage = ({
           onMount={(editor) => {
             setEditorInstance(editor);
             editor.setCurrentTool("draw");
+            editor.getInitialMetaForShape = (shape) => {
+              return {
+                ...shape.meta,
+                createdAt: Date.now(),
+              };
+            };
           }}
           overrides={{
             tools: (_editor, tools) => {
               // 불필요한 도구 제거
               [
+                "line",
                 "text",
                 "note",
                 "arrow",

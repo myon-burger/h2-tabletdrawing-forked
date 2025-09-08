@@ -15,7 +15,14 @@ export default function useQueueInfo() {
       try {
         const snapshot = await getDocs(collection(db, "drawings"));
         setQueueCount(snapshot.size);
-        setQueueTime(snapshot.size * WAIT_PER_ITEM);
+        let totalTime = 0;
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          if (typeof data.runningTime === "number") {
+            totalTime += data.runningTime;
+          }
+        });
+        setQueueTime(totalTime);
       } catch (err) {
         setQueueCount(0);
         setQueueTime(0);

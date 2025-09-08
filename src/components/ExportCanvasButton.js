@@ -18,6 +18,7 @@ export function ExportCanvasButton({
   setProcessingOpen,
   setWarningMessage,
   isSubmitDisabled = false,
+  setImageUrl,
 }) {
   const editor = useEditor();
   const [isPending, setIsPending] = useState(false);
@@ -34,7 +35,8 @@ export function ExportCanvasButton({
         }
         if (onSubmit) onSubmit(msg, dataUrl); // 인자 그대로 전달!
       },
-      setProcessingOpen
+      setProcessingOpen,
+      setImageUrl
     );
     setIsPending(false);
   };

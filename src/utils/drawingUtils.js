@@ -4,6 +4,7 @@ import { storage, db } from "../firebase";
 import { sendFileNameToServer } from "../server/Client";
 import { SQUARE_SIZE, isTest } from "../data/constants";
 import { Box } from "tldraw";
+import runningTimes from "../data/runningTimes";
 
 /**
  * 그림을 PNG로 내보내거나 Firebase Storage에 업로드하는 함수
@@ -11,7 +12,12 @@ import { Box } from "tldraw";
  * @param {function} onSubmit - 제출 후 실행 콜백 (errMsg, dataUrl)
  * @param {function} setProcessingOpen - 프로세싱 모달 상태 변경 함수
  */
-export async function handleExport(editor, onSubmit, setProcessingOpen) {
+export async function handleExport(
+  editor,
+  onSubmit,
+  setProcessingOpen,
+  setImageUrl
+) {
   //   const DRAWINGS_PATH = "drawings";
   const fileName = `drawing_${Date.now()}.png`;
 
@@ -36,18 +42,55 @@ export async function handleExport(editor, onSubmit, setProcessingOpen) {
 
   // 4. DataURL 변환
   const dataUrl = await blobToDataUrl(blob);
+  // setImageUrl prop이 있으면 실행 (세 번째 인자 이후로 받을 수 있도록 확장)
+  if (typeof setImageUrl === "function") setImageUrl(dataUrl);
 
   if (setProcessingOpen) setProcessingOpen(true);
+
+  const allShapes = Array.from(shapeIds).map((id) => editor.getShape(id));
+
+  // 필요한 정보만 추출하여 배열로 만듭니다.
+  const shapesData = allShapes
+    .filter((shape) => shape.type === "draw") // 'draw' 타입만 필터링
+    .map((shape) => {
+      const newX = shape.x - box.x;
+      const newY = SQUARE_SIZE - (shape.y - box.y);
+      return {
+        id: shape.id,
+        type: shape.type,
+        color: shape.props.color,
+        // 캔버스상의 위치와 크기
+        x: newX,
+        y: newY,
+        // width: shape.props.w,
+        // height: shape.props.h,
+        // 메타 데이터 (createdAt)
+        shapeCreatedAt: shape.meta?.createdAt ?? null,
+        // 로컬 좌표
+        points: shape.props.segments.flatMap((s) =>
+          Array.isArray(s.points)
+            ? s.points.map((pt) => {
+                let x, y;
+                x = pt.x;
+                y = pt.y;
+                return { x, y: y === 0 ? y : -y };
+              })
+            : []
+        ),
+      };
+    });
+
+  console.log(shapesData);
 
   if (isTest) {
     // ✅ 테스트 모드 (로컬 다운로드 + 서버 알림)
     await handleTestMode(blob, fileName, onSubmit, dataUrl, setProcessingOpen);
   } else {
     // ✅ 실제 모드 (Firebase 업로드)
-    await handleProductionMode(blob, fileName, dataUrl, onSubmit);
+    await handleProductionMode(blob, fileName, dataUrl, onSubmit, shapesData);
   }
 
-  if (setProcessingOpen) setProcessingOpen(false);
+  // if (setProcessingOpen) setProcessingOpen(false);
 }
 
 /** 에러 처리 & 콜백 호출 */
@@ -98,10 +141,10 @@ async function notifyServerWithFileName(fileName) {
 
 /** 테스트 모드 처리 */
 async function handleTestMode(blob, fileName, onSubmit, dataUrl) {
-  // 다운로드
+  // 다운로드 (브라우저에서 폴더 경로는 무시됨, 파일명만 사용됨)
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `drawings/${fileName}`;
+  link.download = fileName; // 폴더 경로 제거, 파일명만 사용
   link.click();
   URL.revokeObjectURL(link.href);
 
@@ -114,20 +157,41 @@ async function handleTestMode(blob, fileName, onSubmit, dataUrl) {
 }
 
 /** 실제 모드 처리 (Firebase 업로드) */
-async function handleProductionMode(blob, fileName, dataUrl, onSubmit) {
+async function handleProductionMode(
+  blob,
+  fileName,
+  dataUrl,
+  onSubmit,
+  shapesData
+) {
   const storageRef = ref(storage, `drawings/${fileName}`);
 
   try {
+    // 1. Storage에 이미지 업로드
     await uploadBytes(storageRef, blob);
     const url = await getDownloadURL(storageRef);
 
-    const drawingDocRef = doc(db, "drawings", fileName);
-    await setDoc(drawingDocRef, {
+    // 2. Firestore에 저장할 데이터 객체
+    const drawingData = {
       imageUrl: url,
       fileName: fileName,
       createdAt: serverTimestamp(),
-    });
+      shapesData: shapesData,
+      runningTime:
+        runningTimes[Math.floor(Math.random() * runningTimes.length)],
+    };
 
+    // 3. Firestore 문서 데이터의 대략적인 크기 확인
+    const drawingDataSizeInBytes = JSON.stringify(drawingData).length;
+    console.log(
+      `Firestore 문서 데이터의 대략적인 크기: ${drawingDataSizeInBytes} bytes`
+    );
+
+    // 4. Firestore에 문서 업로드
+    const drawingDocRef = doc(db, "drawings", fileName);
+    await setDoc(drawingDocRef, drawingData);
+
+    // 5. 서버에 알림
     await notifyServerWithFileName(storageRef.name);
 
     if (onSubmit) onSubmit(null, dataUrl);

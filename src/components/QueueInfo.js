@@ -1,14 +1,26 @@
-import React from "react";
+import React, { useRef, useEffect } from "react";
 import styles from "../styles/QueueInfo.module.css";
 
-const WAIT_PER_ITEM = 90;
-
 export default function QueueInfo({ queueCount, queueTime }) {
-  if (queueTime <= 0 || queueCount <= 0) return null;
+  const maxTimeRef = useRef(queueTime);
+
+  useEffect(() => {
+    if (queueTime > maxTimeRef.current) {
+      maxTimeRef.current = queueTime;
+    }
+    if (queueCount === 0) {
+      maxTimeRef.current = 0;
+    }
+  }, [queueTime, queueCount]);
+
+  if (queueTime <= 0 || queueCount <= 0 || maxTimeRef.current === 0)
+    return null;
   const minutes = Math.floor(queueTime / 60);
   const seconds = queueTime % 60;
-  const percent =
-    queueTime > 0 ? (queueTime / (queueCount * WAIT_PER_ITEM)) * 100 : 0;
+  const percent = Math.max(
+    0,
+    Math.min(100, (queueTime / maxTimeRef.current) * 100)
+  );
   return (
     <div className={styles.queueInfoWrapper}>
       <div className={styles.queueText}>

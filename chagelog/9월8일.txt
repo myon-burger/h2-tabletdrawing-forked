@@ -1,0 +1,5 @@
+capacitor https -> http 연결로 변경
+데이터베이스 인증 테스트(firebase 규칙에서 변경)
+storage, database 삭제 연동(function)
+좌표정보 db에 저장하는 기능 추가
+processing modal 수정
