@@ -1,5 +1,5 @@
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { storage, db } from "../firebase";
 import { sendFileNameToServer } from "../server/Client";
 import { SQUARE_SIZE, isTest } from "../data/constants";
@@ -121,9 +121,10 @@ async function handleProductionMode(blob, fileName, dataUrl, onSubmit) {
     await uploadBytes(storageRef, blob);
     const url = await getDownloadURL(storageRef);
 
-    await addDoc(collection(db, "drawings"), {
+    const drawingDocRef = doc(db, "drawings", fileName);
+    await setDoc(drawingDocRef, {
       imageUrl: url,
-      fileName: storageRef.name,
+      fileName: fileName,
       createdAt: serverTimestamp(),
     });
 

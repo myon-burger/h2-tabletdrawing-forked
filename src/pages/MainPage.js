@@ -1,5 +1,5 @@
 // 1. React 및 외부 라이브러리
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 // 2. 외부 UI/아이콘
 import { CheckCircle } from "lucide-react";
@@ -21,6 +21,13 @@ const MainPage = ({
   queueTime,
 }) => {
   const [showQueueModal, setShowQueueModal] = useState(false);
+  const videoRef = useRef(null);
+  // 페이지가 로딩될 때 비디오를 미리 load
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.load();
+    }
+  }, []);
 
   // 가이드 오버레이 닫기
   const handleGuideClose = () => setShowGuide(false);
@@ -42,11 +49,13 @@ const MainPage = ({
     <div className={styles.mainPage}>
       {/* 배경 영상 */}
       <video
+        ref={videoRef}
         src={process.env.PUBLIC_URL + "/video/test.mp4"}
         className={styles.bgVideo}
         autoPlay
         muted
         loop
+        preload="auto"
       />
       <div className={styles.contentWrapper}>
         <div className={styles.leftArea}>
