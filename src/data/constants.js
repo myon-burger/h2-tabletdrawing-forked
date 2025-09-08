@@ -11,8 +11,8 @@ export const MAX_SUBMIT_COUNT = 100;
 // ──────────────────────────────────────────────
 // tldraw 카메라 영역(px)
 // 위치: DrawingPage.js
-export const DEFAULT_CANVAS_WIDTH = 1280;
-export const DEFAULT_CANVAS_HEIGHT = 720;
+export const DEFAULT_CANVAS_WIDTH = 1200;
+export const DEFAULT_CANVAS_HEIGHT = 600;
 
 // ──────────────────────────────────────────────
 // 캡쳐 영역(px, 1:1)
