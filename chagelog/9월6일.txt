@@ -1,0 +1,3 @@
+- processig page -> modal로 변경
+- 서비스간 통신 (http) 테스트
+- 완료페이지 섬 정보 표시하도록 변경

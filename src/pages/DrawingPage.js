@@ -67,16 +67,8 @@ const DrawingPage = ({
   // tldraw 커스텀 컴포넌트 설정
   // handleSubmit 래핑: 제출 시 모달 띄우고, 3초 후 complete로 이동(실제 매칭 API 호출로 대체 가능)
   const handleSubmitWithProcessing = (error, imageDataUrl) => {
-    if (!error && imageDataUrl) {
-      setProcessingOpen(true);
-      setTimeout(() => {
-        setProcessingOpen(false);
-        handleSubmit(error, imageDataUrl); // imageDataUrl 저장
-        setCurrentPage("complete"); // 여기서 complete로 이동!
-      }, 3000);
-    } else {
-      handleSubmit(error, imageDataUrl);
-    }
+    handleSubmit(error, imageDataUrl);
+    setCurrentPage("complete");
   };
 
   const components = {
@@ -90,6 +82,7 @@ const DrawingPage = ({
       <ExportCanvasButton
         {...props}
         onSubmit={handleSubmitWithProcessing}
+        setProcessingOpen={setProcessingOpen}
         setWarningMessage={setWarningMessage}
         isSubmitDisabled={!!warningMessage}
       />
