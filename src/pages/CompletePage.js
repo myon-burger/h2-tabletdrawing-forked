@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { FaHandPointer } from "react-icons/fa";
 import styles from "../styles/CompletePage.module.css";
-import InfoModal from "../modals/InfoModal";
-import ImageModal from "../modals/ImageModal";
+import InfoModal from "../components/Modals/InfoModal";
+import ImageModal from "../components/Modals/ImageModal";
 import islandInfo from "../data/islandInfo";
 
 const CompletePage = ({ setCurrentPage, imageUrl }) => {

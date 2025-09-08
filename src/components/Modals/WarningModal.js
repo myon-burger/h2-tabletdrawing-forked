@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "../styles/DrawingPage.module.css";
+import styles from "../../styles/DrawingPage.module.css";
 
 /**
  * 경고 메시지 모달

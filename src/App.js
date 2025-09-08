@@ -5,11 +5,11 @@ import useQueueInfo from "./hooks/useQueueInfo";
 // 2. 프로젝트 내부 페이지 컴포넌트
 import MainPage from "./pages/MainPage";
 import DrawingPage from "./pages/DrawingPage";
-import ProcessingPage from "./pages/ProcessingPage";
+// import ProcessingPage from "./pages/ProcessingPage";
 import CompletePage from "./pages/CompletePage";
 
 // 3. 상수 정의
-import { TIMER_SECONDS } from "./constants";
+import { TIMER_SECONDS } from "./data/constants";
 
 /**
  * App 컴포넌트

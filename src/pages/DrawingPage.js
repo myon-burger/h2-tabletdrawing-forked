@@ -6,20 +6,20 @@ import { Home, HelpCircle } from "lucide-react";
 import "tldraw/tldraw.css";
 
 // 내부 파일
-import GuideModal from "../modals/GuideModal";
 // import SubmitDisabledModal from "../modals/SubmitDisabledModal";
 import styles from "../styles/DrawingPage.module.css";
 import { ExportCanvasButton, BoundsDisplay } from "../components/DrawingComps";
-import WarningModal from "../modals/WarningModal";
 import QueueInfo from "../components/QueueInfo";
-import ProcessingModal from "../modals/ProcessingModal";
+import GuideModal from "../components/Modals/GuideModal";
+import ProcessingModal from "../components/Modals/ProcessingModal";
+import WarningModal from "../components/Modals/WarningModal";
 
 // 상수 관련
 import {
   DEFAULT_CANVAS_WIDTH,
   DEFAULT_CANVAS_HEIGHT,
   SQUARE_SIZE,
-} from "../constants";
+} from "../data/constants";
 
 /**
  * 드로잉 페이지 메인 컴포넌트

@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "../styles/CompletePage.module.css";
+import styles from "../../styles/CompletePage.module.css";
 
 const InfoModal = ({ open, onClose, title, content }) => {
   if (!open) return null;

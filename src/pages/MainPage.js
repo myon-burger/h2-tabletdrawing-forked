@@ -5,10 +5,10 @@ import React, { useEffect, useState } from "react";
 import { CheckCircle } from "lucide-react";
 
 // 3. 프로젝트 내부 코드
-import GuideModal from "../modals/GuideModal";
+import SubmitDisabledModal from "../components/Modals/SubmitDisabledModal";
+import GuideModal from "../components/Modals/GuideModal";
 import QueueInfo from "../components/QueueInfo";
-import SubmitDisabledModal from "../modals/SubmitDisabledModal";
-import { MAX_SUBMIT_COUNT } from "../constants";
+import { MAX_SUBMIT_COUNT } from "../data/constants";
 
 // 4. 스타일 및 리소스
 import styles from "../styles/MainPage.module.css";

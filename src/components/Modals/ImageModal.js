@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "../styles/CompletePage.module.css";
+import styles from "../../styles/CompletePage.module.css";
 
 const ImageModal = ({ open, onClose, src, label }) => {
   if (!open) return null;
@@ -18,7 +18,7 @@ const ImageModal = ({ open, onClose, src, label }) => {
           background: "linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%)",
           position: "relative",
         }}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
       >
         {label === "제출한 그림" ? (
           <div
@@ -67,10 +67,7 @@ const ImageModal = ({ open, onClose, src, label }) => {
         >
           {label}
         </div>
-        <button
-          className={styles.infoModalCloseBtn}
-          onClick={onClose}
-        >
+        <button className={styles.infoModalCloseBtn} onClick={onClose}>
           닫기
         </button>
       </div>

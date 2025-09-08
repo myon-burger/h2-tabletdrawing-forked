@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { db } from "../firebase";
 import { collection, getDocs } from "firebase/firestore";
 
-import { WAIT_PER_ITEM, REFRESH_INTERVAL } from "../constants";
+import { WAIT_PER_ITEM, REFRESH_INTERVAL } from "../data/constants";
 
 export default function useQueueInfo() {
   const [queueCount, setQueueCount] = useState(0);
