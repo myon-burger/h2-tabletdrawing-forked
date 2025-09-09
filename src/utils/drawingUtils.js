@@ -4,26 +4,25 @@ import { storage, db } from "../firebase";
 import { sendFileNameToServer } from "../server/Client";
 import { SQUARE_SIZE, isTest } from "../data/constants";
 import { Box } from "tldraw";
-import runningTimes from "../data/runningTimes";
 
 /**
  * 그림을 PNG로 내보내거나 Firebase Storage에 업로드하는 함수
  * @param {object} editor - tldraw 에디터 인스턴스
- * @param {function} onSubmit - 제출 후 실행 콜백 (errMsg, dataUrl)
+ * @param {function} handleSubmitResult - 제출 후 실행 결과 처리 (errMsg or dataUrl)
  * @param {function} setProcessingOpen - 프로세싱 모달 상태 변경 함수
  */
-export async function handleExport(
+export async function handleSubmit(
   editor,
-  onSubmit,
+  checkSubmitError,
   setProcessingOpen,
-  setImageUrl
+  setSubmitImageUrl
 ) {
   //   const DRAWINGS_PATH = "drawings";
   const fileName = `drawing_${Date.now()}.png`;
 
   // 1. 캡처 대상 shape 추출
   const shapeIds = editor.getCurrentPageShapeIds();
-  if (shapeIds.size === 0) return handleError(onSubmit, "그림을 그려주세요!!");
+  if (shapeIds.size === 0) return checkSubmitError("그림을 그려주세요!!");
 
   const cameraOptions = editor.getCameraOptions();
   const box = cameraOptions?.constraints?.bounds || { x: 0, y: 0 };
@@ -38,20 +37,39 @@ export async function handleExport(
 
   // 3. 실제 그림이 있는지 검사
   const hasDrawing = await checkHasDrawing(blob);
-  if (!hasDrawing) return handleError(onSubmit, "영역 안에 그려주세요!!");
+  if (!hasDrawing) return checkSubmitError("영역 안에 그려주세요!!");
 
   // 4. DataURL 변환
   const dataUrl = await blobToDataUrl(blob);
   // setImageUrl prop이 있으면 실행 (세 번째 인자 이후로 받을 수 있도록 확장)
-  if (typeof setImageUrl === "function") setImageUrl(dataUrl);
+  if (typeof setSubmitImageUrl === "function") setSubmitImageUrl(dataUrl);
 
   if (setProcessingOpen) setProcessingOpen(true);
 
   const allShapes = Array.from(shapeIds).map((id) => editor.getShape(id));
+  const shapesData = getFilteredShapesData(allShapes, box);
+  // console.log(shapesData);
 
-  // 필요한 정보만 추출하여 배열로 만듭니다.
-  const shapesData = allShapes
-    .filter((shape) => shape.type === "draw") // 'draw' 타입만 필터링
+  if (isTest) {
+    // ✅ 테스트 모드 (로컬 다운로드 + 서버 알림)
+    await handleTestMode(blob, fileName, dataUrl, shapesData);
+  } else {
+    // ✅ 실제 모드 (Firebase 업로드)
+    await handleProductionMode(blob, fileName, dataUrl, shapesData);
+  }
+
+  // if (setProcessingOpen) setProcessingOpen(false);
+}
+
+/**
+ * draw 타입의 shape만 필터링하여 필요한 데이터만 추출
+ * @param {Array} allShapes - editor에서 추출한 모든 shape 객체 배열
+ * @param {Object} box - 기준 좌표 정보
+ * @returns {Array} 변환된 shape 데이터 배열
+ */
+function getFilteredShapesData(allShapes, box) {
+  return allShapes
+    .filter((shape) => shape.type === "draw")
     .map((shape) => {
       const newX = shape.x - box.x;
       const newY = SQUARE_SIZE - (shape.y - box.y);
@@ -79,25 +97,13 @@ export async function handleExport(
         ),
       };
     });
-
-  console.log(shapesData);
-
-  if (isTest) {
-    // ✅ 테스트 모드 (로컬 다운로드 + 서버 알림)
-    await handleTestMode(blob, fileName, onSubmit, dataUrl, setProcessingOpen);
-  } else {
-    // ✅ 실제 모드 (Firebase 업로드)
-    await handleProductionMode(blob, fileName, dataUrl, onSubmit, shapesData);
-  }
-
-  // if (setProcessingOpen) setProcessingOpen(false);
 }
 
-/** 에러 처리 & 콜백 호출 */
-function handleError(onSubmit, message) {
-  if (onSubmit) onSubmit(message);
-  return;
-}
+// /** 에러 처리 & 콜백 호출 */
+// function handleError(handleSubmitResult, message) {
+//   if (handleSubmitResult) handleSubmitResult(message);
+//   return;
+// }
 
 /** Blob → DataURL 변환 */
 function blobToDataUrl(blob) {
@@ -140,30 +146,38 @@ async function notifyServerWithFileName(fileName) {
 }
 
 /** 테스트 모드 처리 */
-async function handleTestMode(blob, fileName, onSubmit, dataUrl) {
-  // 다운로드 (브라우저에서 폴더 경로는 무시됨, 파일명만 사용됨)
+async function handleTestMode(blob, fileName, dataUrl, shapesData) {
+  // PNG 다운로드 (브라우저에서 폴더 경로는 무시됨, 파일명만 사용됨)
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = fileName; // 폴더 경로 제거, 파일명만 사용
   link.click();
   URL.revokeObjectURL(link.href);
 
+  // shapesData를 JSON 파일로 저장
+  if (shapesData) {
+    const jsonBlob = new Blob([JSON.stringify(shapesData, null, 2)], {
+      type: "application/json",
+    });
+    const jsonLink = document.createElement("a");
+    // PNG 파일명과 맞추되 확장자만 .json으로 변경
+    const jsonFileName = fileName.replace(/\.png$/i, ".json");
+    jsonLink.href = URL.createObjectURL(jsonBlob);
+    jsonLink.download = jsonFileName;
+    jsonLink.click();
+    URL.revokeObjectURL(jsonLink.href);
+  }
+
   // 서버 알림
   await notifyServerWithFileName(fileName);
 
   await new Promise((resolve) => setTimeout(resolve, 2000));
 
-  if (onSubmit) onSubmit(null, dataUrl);
+  // if (handleSubmitResult) handleSubmitResult(null, dataUrl);
 }
 
 /** 실제 모드 처리 (Firebase 업로드) */
-async function handleProductionMode(
-  blob,
-  fileName,
-  dataUrl,
-  onSubmit,
-  shapesData
-) {
+async function handleProductionMode(blob, fileName, dataUrl, shapesData) {
   const storageRef = ref(storage, `drawings/${fileName}`);
 
   try {
@@ -177,8 +191,6 @@ async function handleProductionMode(
       fileName: fileName,
       createdAt: serverTimestamp(),
       shapesData: shapesData,
-      runningTime:
-        runningTimes[Math.floor(Math.random() * runningTimes.length)],
     };
 
     // 3. Firestore 문서 데이터의 대략적인 크기 확인
@@ -194,7 +206,7 @@ async function handleProductionMode(
     // 5. 서버에 알림
     await notifyServerWithFileName(storageRef.name);
 
-    if (onSubmit) onSubmit(null, dataUrl);
+    // if (handleSubmitResult) handleSubmitResult(null, dataUrl);
   } catch (err) {
     console.error(err);
     alert(`업로드 중 오류가 발생했습니다: ${err.message}`);

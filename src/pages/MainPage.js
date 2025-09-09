@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useRef } from "react";
 
 // 2. 외부 UI/아이콘
-import { CheckCircle } from "lucide-react";
+// import { CheckCircle } from "lucide-react";
 
 // 3. 프로젝트 내부 코드
 import SubmitDisabledModal from "../components/Modals/SubmitDisabledModal";
@@ -15,12 +15,14 @@ import styles from "../styles/MainPage.module.css";
 
 const MainPage = ({
   setCurrentPage,
-  showGuide,
-  setShowGuide,
+  // showGuide,
+  // setShowGuide,
   queueCount,
   queueTime,
 }) => {
   const [showQueueModal, setShowQueueModal] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
+
   const videoRef = useRef(null);
   // 페이지가 로딩될 때 비디오를 미리 load
   useEffect(() => {
@@ -30,7 +32,7 @@ const MainPage = ({
   }, []);
 
   // 가이드 오버레이 닫기
-  const handleGuideClose = () => setShowGuide(false);
+  // const handleGuideClose = () => setShowGuide(false);
   // 가이드 확인 후 드로잉 페이지로 이동
   const handleGuideConfirm = () => {
     setShowGuide(false);

@@ -8,7 +8,7 @@ import "tldraw/tldraw.css";
 // 내부 파일
 // import SubmitDisabledModal from "../modals/SubmitDisabledModal";
 import styles from "../styles/DrawingPage.module.css";
-import { ExportCanvasButton, BoundsDisplay } from "../components/DrawingComps";
+import { CanvasActionButton, BoundsDisplay } from "../components/DrawingComps";
 import QueueInfo from "../components/QueueInfo";
 import GuideModal from "../components/Modals/GuideModal";
 import ProcessingModal from "../components/Modals/ProcessingModal";
@@ -26,56 +26,30 @@ import {
  */
 const DrawingPage = ({
   setCurrentPage,
-  showGuide,
-  setShowGuide,
-  handleSubmit,
+  // showGuide,
+  // setShowGuide,
+  submitImageUrl,
+  setSubmitImageUrl,
   queueCount,
   queueTime,
 }) => {
-  const [editorInstance, setEditorInstance] = useState(null);
+  // const [editorInstance, setEditorInstance] = useState(null);
   const [warningMessage, setWarningMessage] = useState();
   const [processingOpen, setProcessingOpen] = useState(false);
-  // 윈도우/메뉴 크기 상태 관리
-
-  // const [windowSize, setWindowSize] = useState({
-  //   width: window.innerWidth,
-  //   height: window.innerHeight,
-  // });
-  // const [menuHeight, setMenuHeight] = useState(0);
-  // const menuRef = useRef(null);
-
-  // // 윈도우 리사이즈 핸들러
-  // useEffect(() => {
-  //   const handleResize = () => {
-  //     setWindowSize({
-  //       width: window.innerWidth,
-  //       height: window.innerHeight,
-  //     });
-  //     if (menuRef.current) {
-  //       setMenuHeight(menuRef.current.offsetHeight);
-  //     }
-  //   };
-  //   window.addEventListener("resize", handleResize);
-  //   if (menuRef.current) {
-  //     setMenuHeight(menuRef.current.offsetHeight);
-  //   }
-  //   return () => {
-  //     window.removeEventListener("resize", handleResize);
-  //   };
-  // }, []);
+  const [showGuide, setShowGuide] = useState(false);
 
   // 제출 이미지 URL을 App에서 prop으로 받아옴
-  const [imageDataUrl, setImageDataUrl] = useState(null);
+  // const [imageDataUrl, setImageDataUrl] = useState(null);
 
-  // ExportCanvasButton에서 onSubmit 호출 시 imageDataUrl 저장
-  const handleSubmitWithProcessing = (error, imageDataUrl) => {
-    handleSubmit(error, imageDataUrl);
-    setCurrentPage("complete");
-  };
+  // // ExportCanvasButton에서 onSubmit 호출 시 imageDataUrl 저장
+  // const handleSubmitWithProcessing = (imageDataUrl) => {
+  //   setSubmitImageUrl(imageDataUrl);
+  //   setCurrentPage("complete");
+  // };
 
-  const setImageUrl = (imageUrl) => {
-    setImageDataUrl(imageUrl);
-  };
+  // const setImageUrl = (imageUrl) => {
+  //   setImageDataUrl(imageUrl);
+  // };
 
   const components = {
     ActionsMenu: null,
@@ -85,13 +59,12 @@ const DrawingPage = ({
     QuickActions: null,
     OnTheCanvas: BoundsDisplay,
     SharePanel: (props) => (
-      <ExportCanvasButton
-        {...props}
-        onSubmit={handleSubmitWithProcessing}
+      <CanvasActionButton
+        setCurrentPage={setCurrentPage}
         setProcessingOpen={setProcessingOpen}
         setWarningMessage={setWarningMessage}
         isSubmitDisabled={!!warningMessage}
-        setImageUrl={setImageUrl}
+        setSubmitImageUrl={setSubmitImageUrl}
       />
     ),
   };
@@ -102,7 +75,7 @@ const DrawingPage = ({
 
   return (
     <div className={styles.drawingPage}>
-      <ProcessingModal open={processingOpen} imageUrl={imageDataUrl} />
+      <ProcessingModal open={processingOpen} imageUrl={submitImageUrl} />
       {/* 경고 메세지 */}
       {warningMessage && (
         <WarningModal
@@ -155,7 +128,7 @@ const DrawingPage = ({
               bounds: {
                 x: (canvasWidth - SQUARE_SIZE) / 2,
                 y: (canvasHeight - SQUARE_SIZE) / 2 - 60,
-                w: SQUARE_SIZE,
+                w: SQUARE_SIZE + 360,
                 h: SQUARE_SIZE,
               },
               behavior: { x: "inside", y: "inside" },
@@ -168,11 +141,11 @@ const DrawingPage = ({
             wheelBehavior: "pan",
             panSpeed: 1,
             zoomSpeed: 1,
-            zoomSteps: [0.8, 1, 3],
+            zoomSteps: [0.8, 1, 3.4],
           }}
           forceMobile
           onMount={(editor) => {
-            setEditorInstance(editor);
+            // setEditorInstance(editor);
             editor.setCurrentTool("draw");
             editor.getInitialMetaForShape = (shape) => {
               return {
