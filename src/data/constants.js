@@ -33,4 +33,4 @@ export const WAIT_PER_ITEM = 90;
 // ──────────────────────────────────────────────
 // 대기열 갱신 시간(초)
 // 위치: useQueueInfo.js
-export const REFRESH_INTERVAL = 10000;
+export const REFRESH_INTERVAL = 60;

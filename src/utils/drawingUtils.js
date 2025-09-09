@@ -15,7 +15,8 @@ export async function handleSubmit(
   editor,
   handleSubmitResult,
   setProcessingOpen,
-  setSubmitImageUrl
+  setSubmitImageUrl,
+  setIslandNo
 ) {
   //   const DRAWINGS_PATH = "drawings";
   const fileName = `drawing_${Date.now()}.png`;
@@ -57,7 +58,7 @@ export async function handleSubmit(
     await handleTestMode(blob, fileName, shapesData);
   } else {
     // ✅ 실제 모드 (Firebase 업로드)
-    await handleProductionMode(blob, fileName, shapesData);
+    await handleProductionMode(blob, fileName, shapesData, setIslandNo);
   }
 
   if (handleSubmitResult) handleSubmitResult();
@@ -136,10 +137,23 @@ async function checkHasDrawing(blob) {
 }
 
 /** 서버에 파일 이름을 전송하는 헬퍼 함수 */
-async function notify2Server(drawingData) {
+async function notify2Server(drawingData, setIslandNo) {
   try {
     const serverResponse = await sendFileNameToServer(drawingData);
-    console.log("서버 응답:", serverResponse);
+    // 예시: { islandNo: 0 } 형태의 응답을 받는다고 가정
+    if (serverResponse && typeof serverResponse.islandNo !== "undefined") {
+      console.log("서버 응답 islandNo:", serverResponse.islandNo);
+    } else {
+      console.log("서버 응답:", serverResponse);
+    }
+    if (
+      typeof setIslandNo === "function" &&
+      serverResponse &&
+      Object.prototype.hasOwnProperty.call(serverResponse, "islandNo")
+    ) {
+      setIslandNo(serverResponse.islandNo);
+      console.log("서버에서 받은 islandNo:", serverResponse.islandNo);
+    }
     return serverResponse;
   } catch (err) {
     console.error("서버 통신 오류:", err);
@@ -159,16 +173,13 @@ async function handleTestMode(blob, fileName, shapesData) {
   // shapesData를 JSON 파일로 저장
   saveShapesDataAsJson(shapesData, fileName);
 
-  // 서버 알림
-  // await notify2Server(fileName);
-
   await new Promise((resolve) => setTimeout(resolve, 2000));
 
   // if (handleSubmitResult) handleSubmitResult(null, dataUrl);
 }
 
 /** 실제 모드 처리 (Firebase 업로드) */
-async function handleProductionMode(blob, fileName, shapesData) {
+async function handleProductionMode(blob, fileName, shapesData, setIslandNo) {
   const storageRef = ref(storage, `drawings/${fileName}`);
 
   try {
@@ -197,7 +208,7 @@ async function handleProductionMode(blob, fileName, shapesData) {
     // await setDoc(drawingDocRef, drawingData);
 
     // 5. 서버에 알림
-    await notify2Server(drawingData);
+    await notify2Server(drawingData, setIslandNo);
 
     saveShapesDataAsJson(drawingData, fileName);
 

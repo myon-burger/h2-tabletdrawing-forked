@@ -32,6 +32,7 @@ const DrawingPage = ({
   setSubmitImageUrl,
   queueCount,
   queueTime,
+  setIslandNo,
 }) => {
   // const [editorInstance, setEditorInstance] = useState(null);
   const [warningMessage, setWarningMessage] = useState();
@@ -65,6 +66,7 @@ const DrawingPage = ({
         setWarningMessage={setWarningMessage}
         isSubmitDisabled={!!warningMessage}
         setSubmitImageUrl={setSubmitImageUrl}
+        setIslandNo={setIslandNo}
       />
     ),
   };

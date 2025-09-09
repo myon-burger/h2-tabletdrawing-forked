@@ -6,7 +6,7 @@ import InfoModal from "../components/Modals/InfoModal";
 import ImageModal from "../components/Modals/ImageModal";
 import islandInfo from "../data/islandInfo";
 
-const CompletePage = ({ setCurrentPage, imageUrl }) => {
+const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
   const [showModal, setShowModal] = useState(false);
   // 이미지 모달 상태: { open: bool, src: string|null, label: string|null }
   const [imgModal, setImgModal] = useState({
@@ -16,8 +16,8 @@ const CompletePage = ({ setCurrentPage, imageUrl }) => {
   });
   const handleStartOver = () => setCurrentPage("drawing");
   const handleExit = () => window.location.reload();
-  const infoTitle = islandInfo.title;
-  const infoContent = islandInfo.content;
+  const infoTitle = islandInfo[islandNo]?.title || "";
+  const infoContent = islandInfo[islandNo]?.content || "";
 
   return (
     <>

@@ -23,6 +23,8 @@ const App = () => {
   const [, setRemainingTime] = useState(TIMER_SECONDS);
   const [submitImageUrl, setSubmitImageUrl] = useState(null); // 추가: 제출 이미지 상태
 
+  const [islandNo, setIslandNo] = useState(null);
+
   // 제출 버튼 및 모달 상태
   // const [isSubmitDisabled, setIsSubmitDisabled] = useState(false); // 제출 비활성화 관련 주석 처리
   // const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -120,6 +122,7 @@ const App = () => {
           setSubmitImageUrl={setSubmitImageUrl}
           queueCount={queueCount}
           queueTime={queueTime}
+          setIslandNo={setIslandNo}
         />
       )}
       {/* processing 페이지 분기 제거: 모달로 대체됨 */}
@@ -128,6 +131,7 @@ const App = () => {
           setCurrentPage={setCurrentPage}
           // resetTimeout={resetTimeout}
           imageUrl={submitImageUrl}
+          islandNo={islandNo}
         />
       )}
     </div>

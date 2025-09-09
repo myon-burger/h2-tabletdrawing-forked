@@ -19,6 +19,7 @@ export function CanvasActionButton({
   setWarningMessage,
   isSubmitDisabled = false,
   setSubmitImageUrl,
+  setIslandNo,
 }) {
   const editor = useEditor();
   const [isPending, setIsPending] = useState(false);
@@ -42,7 +43,8 @@ export function CanvasActionButton({
       editor,
       handleSubmitResult,
       setProcessingOpen,
-      setSubmitImageUrl
+      setSubmitImageUrl,
+      setIslandNo
     );
     setIsPending(false);
   };
