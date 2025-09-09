@@ -24,7 +24,7 @@ export function CanvasActionButton({
   const [isPending, setIsPending] = useState(false);
 
   // 제출 결과(에러 또는 성공) 체크 함수
-  const checkSubmitError = (msg) => {
+  const handleSubmitResult = (msg) => {
     // msg가 문자열이면 에러 또는 경고 메시지로 간주
     if (typeof msg === "string") {
       // 경고 메시지 상태 업데이트
@@ -33,19 +33,18 @@ export function CanvasActionButton({
       setIsPending(false);
       return;
     }
+    if (setCurrentPage) setCurrentPage("complete");
   };
 
   const handleClick = async () => {
     setIsPending(true);
     await handleSubmit(
       editor,
-      checkSubmitError,
+      handleSubmitResult,
       setProcessingOpen,
       setSubmitImageUrl
     );
     setIsPending(false);
-
-    if (setCurrentPage) setCurrentPage("complete");
   };
 
   return (

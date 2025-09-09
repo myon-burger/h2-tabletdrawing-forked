@@ -13,7 +13,7 @@ import { Box } from "tldraw";
  */
 export async function handleSubmit(
   editor,
-  checkSubmitError,
+  handleSubmitResult,
   setProcessingOpen,
   setSubmitImageUrl
 ) {
@@ -22,7 +22,8 @@ export async function handleSubmit(
 
   // 1. 캡처 대상 shape 추출
   const shapeIds = editor.getCurrentPageShapeIds();
-  if (shapeIds.size === 0) return checkSubmitError("그림을 그려주세요!!");
+  if (shapeIds.size === 0)
+    return handleError(handleSubmitResult, "그림을 그려주세요!!");
 
   const cameraOptions = editor.getCameraOptions();
   const box = cameraOptions?.constraints?.bounds || { x: 0, y: 0 };
@@ -37,7 +38,8 @@ export async function handleSubmit(
 
   // 3. 실제 그림이 있는지 검사
   const hasDrawing = await checkHasDrawing(blob);
-  if (!hasDrawing) return checkSubmitError("영역 안에 그려주세요!!");
+  if (!hasDrawing)
+    return handleError(handleSubmitResult, "영역 안에 그려주세요!!");
 
   // 4. DataURL 변환
   const dataUrl = await blobToDataUrl(blob);
@@ -58,7 +60,7 @@ export async function handleSubmit(
     await handleProductionMode(blob, fileName, dataUrl, shapesData);
   }
 
-  // if (setProcessingOpen) setProcessingOpen(false);
+  if (handleSubmitResult) handleSubmitResult();
 }
 
 /**
@@ -99,11 +101,11 @@ function getFilteredShapesData(allShapes, box) {
     });
 }
 
-// /** 에러 처리 & 콜백 호출 */
-// function handleError(handleSubmitResult, message) {
-//   if (handleSubmitResult) handleSubmitResult(message);
-//   return;
-// }
+/** 에러 처리 & 콜백 호출 */
+function handleError(handleSubmitResult, message) {
+  if (handleSubmitResult) handleSubmitResult(message);
+  return;
+}
 
 /** Blob → DataURL 변환 */
 function blobToDataUrl(blob) {
