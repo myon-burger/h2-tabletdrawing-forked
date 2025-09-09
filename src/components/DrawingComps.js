@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useEditor, track } from "@tldraw/tldraw";
 import styles from "../styles/DrawingPage.module.css";
 import { SQUARE_SIZE } from "../data/constants";
-import { handleSubmit } from "../utils/drawingUtils";
+import { validateDrawing } from "../utils/drawingUtils";
 
 /**
  * 캔버스 제출/초기화 버튼 컴포넌트
@@ -14,18 +14,19 @@ import { handleSubmit } from "../utils/drawingUtils";
  * @param {function} onDisabledClick - 제출 불가 시 실행 콜백
  */
 export function CanvasActionButton({
-  setCurrentPage,
-  setProcessingOpen,
   setWarningMessage,
   isSubmitDisabled = false,
-  setSubmitImageUrl,
-  setIslandNo,
+  setCategoryOpen,
+  setDrawingData,
+  setNoticeOpen,
+  setNoticeType,
+  setNoticeConfirm,
 }) {
   const editor = useEditor();
   const [isPending, setIsPending] = useState(false);
 
   // 제출 결과(에러 또는 성공) 체크 함수
-  const handleSubmitResult = (msg) => {
+  const handleSubmitError = (msg) => {
     // msg가 문자열이면 에러 또는 경고 메시지로 간주
     if (typeof msg === "string") {
       // 경고 메시지 상태 업데이트
@@ -34,18 +35,20 @@ export function CanvasActionButton({
       setIsPending(false);
       return;
     }
-    if (setCurrentPage) setCurrentPage("complete");
   };
 
   const handleClick = async () => {
     setIsPending(true);
-    await handleSubmit(
-      editor,
-      handleSubmitResult,
-      setProcessingOpen,
-      setSubmitImageUrl,
-      setIslandNo
-    );
+    let tempObject = await validateDrawing(editor, handleSubmitError);
+
+    if (!tempObject) {
+      setIsPending(false);
+      return;
+    }
+
+    if (setDrawingData) setDrawingData(tempObject);
+    if (setCategoryOpen) setCategoryOpen(true);
+
     setIsPending(false);
   };
 
@@ -54,7 +57,13 @@ export function CanvasActionButton({
       <button
         className={styles.newDrawButton}
         onClick={() => {
-          editor.deleteShapes(Array.from(editor.getCurrentPageShapeIds()));
+          setNoticeType("deleteConfirm");
+          setNoticeOpen(true);
+          setNoticeConfirm(() => (editorInstance) => {
+            editorInstance.deleteShapes(
+              Array.from(editorInstance.getCurrentPageShapeIds())
+            );
+          });
         }}
       >
         새로 그리기

@@ -1,30 +1,20 @@
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 // import { serverTimestamp } from "firebase/firestore";
 import { storage } from "../firebase";
-import { sendFileNameToServer } from "../server/Client";
+import { sendToServer } from "../server/Client";
 import { SQUARE_SIZE, isTest } from "../data/constants";
 import { Box } from "tldraw";
 
 /**
- * 그림을 PNG로 내보내거나 Firebase Storage에 업로드하는 함수
- * @param {object} editor - tldraw 에디터 인스턴스
- * @param {function} handleSubmitResult - 제출 후 실행 결과 처리 (errMsg or dataUrl)
- * @param {function} setProcessingOpen - 프로세싱 모달 상태 변경 함수
+ * editor에서 shape 추출, 이미지 생성, 실제 그림 여부 검사 등 유효성 체크만 담당
+ * 실패 시 에러 메시지 반환, 성공 시 { shapeIds, box, blob } 반환
  */
-export async function handleSubmit(
-  editor,
-  handleSubmitResult,
-  setProcessingOpen,
-  setSubmitImageUrl,
-  setIslandNo
-) {
-  //   const DRAWINGS_PATH = "drawings";
-  const fileName = `drawing_${Date.now()}.png`;
-
+export async function validateDrawing(editor, handleSubmitError) {
   // 1. 캡처 대상 shape 추출
   const shapeIds = editor.getCurrentPageShapeIds();
-  if (shapeIds.size === 0)
-    return handleError(handleSubmitResult, "그림을 그려주세요!!");
+  if (shapeIds.size === 0) {
+    return handleError(handleSubmitError, "그림을 그려주세요!!");
+  }
 
   const cameraOptions = editor.getCameraOptions();
   const box = cameraOptions?.constraints?.bounds || { x: 0, y: 0 };
@@ -39,29 +29,62 @@ export async function handleSubmit(
 
   // 3. 실제 그림이 있는지 검사
   const hasDrawing = await checkHasDrawing(blob);
-  if (!hasDrawing)
-    return handleError(handleSubmitResult, "영역 안에 그려주세요!!");
+  if (!hasDrawing) {
+    return handleError(handleSubmitError, "영역 안에 그려주세요!!");
+  }
 
-  // 4. DataURL 변환
+  return { shapeIds, box, blob };
+}
+
+/**
+ * 그림을 PNG로 내보내거나 Firebase Storage에 업로드하는 함수
+ * @param {object} params - { shapeIds, box, blob, ... }
+ * @param {function} setProcessingOpen - 프로세싱 모달 상태 변경 함수
+ * @param {function} setSubmitImageUrl - 이미지 URL 상태 변경 함수
+ * @param {function} setIslandNo - 서버에서 받은 islandNo 상태 변경 함수
+ * @param {string} category - 카테고리
+ */
+export async function handleSubmit(
+  { shapeIds, box, blob },
+  setProcessingOpen,
+  setSubmitImageUrl,
+  setIslandNo,
+  category,
+  setCurrentPage,
+  editor
+) {
+  if (setProcessingOpen) setProcessingOpen(true);
+
+  // DataURL 변환
   const dataUrl = await blobToDataUrl(blob);
-  // setImageUrl prop이 있으면 실행 (세 번째 인자 이후로 받을 수 있도록 확장)
   if (typeof setSubmitImageUrl === "function") setSubmitImageUrl(dataUrl);
 
-  if (setProcessingOpen) setProcessingOpen(true);
+  if (!category) {
+    console.warn("[handleSubmit] category 설정 안됨.");
+    return;
+  }
+  if (!editor) {
+    console.warn("[handleSubmit] editor 인스턴스가 없습니다.");
+    return;
+  }
 
   const allShapes = Array.from(shapeIds).map((id) => editor.getShape(id));
   const shapesData = getFilteredShapesData(allShapes, box);
-  // console.log(shapesData);
 
+  const fileName = `drawing_${Date.now()}.png`;
   if (isTest) {
-    // ✅ 테스트 모드 (로컬 다운로드 + 서버 알림)
-    await handleTestMode(blob, fileName, shapesData);
+    await handleTestMode(blob, fileName, shapesData, setIslandNo, category);
   } else {
-    // ✅ 실제 모드 (Firebase 업로드)
-    await handleProductionMode(blob, fileName, shapesData, setIslandNo);
+    await handleProductionMode(
+      blob,
+      fileName,
+      shapesData,
+      setIslandNo,
+      category
+    );
   }
 
-  if (handleSubmitResult) handleSubmitResult();
+  if (setCurrentPage) setCurrentPage("complete");
 }
 
 /**
@@ -71,30 +94,23 @@ export async function handleSubmit(
  * @returns {Array} 변환된 shape 데이터 배열
  */
 function getFilteredShapesData(allShapes, box) {
+  // shapeData 최적화: 불필요한 필드 제거, 좌표 소수점 2자리 제한
   return allShapes
     .filter((shape) => shape.type === "draw")
     .map((shape) => {
-      const newX = shape.x - box.x;
-      const newY = SQUARE_SIZE - (shape.y - box.y);
+      const newX = +(shape.x - box.x).toFixed(2);
+      const newY = +(SQUARE_SIZE - (shape.y - box.y)).toFixed(2);
       return {
         id: shape.id,
-        type: shape.type,
         color: shape.props.color,
-        // 캔버스상의 위치와 크기
         x: newX,
         y: newY,
-        // width: shape.props.w,
-        // height: shape.props.h,
-        // 메타 데이터 (createdAt)
-        shapeCreatedAt: shape.meta?.createdAt ?? null,
-        // 로컬 좌표
         points: shape.props.segments.flatMap((s) =>
           Array.isArray(s.points)
             ? s.points.map((pt) => {
-                let x, y;
-                x = pt.x;
-                y = pt.y;
-                return { x, y: y === 0 ? y : -y };
+                let x = +pt.x.toFixed(2);
+                let y = +(pt.y === 0 ? 0 : -pt.y).toFixed(2);
+                return { x, y };
               })
             : []
         ),
@@ -139,7 +155,7 @@ async function checkHasDrawing(blob) {
 /** 서버에 파일 이름을 전송하는 헬퍼 함수 */
 async function notify2Server(drawingData, setIslandNo) {
   try {
-    const serverResponse = await sendFileNameToServer(drawingData);
+    const serverResponse = await sendToServer(drawingData);
     // 예시: { islandNo: 0 } 형태의 응답을 받는다고 가정
     if (serverResponse && typeof serverResponse.islandNo !== "undefined") {
       console.log("서버 응답 islandNo:", serverResponse.islandNo);
@@ -162,7 +178,13 @@ async function notify2Server(drawingData, setIslandNo) {
 }
 
 /** 테스트 모드 처리 */
-async function handleTestMode(blob, fileName, shapesData) {
+async function handleTestMode(
+  blob,
+  fileName,
+  shapesData,
+  setIslandNo,
+  category
+) {
   // PNG 다운로드 (브라우저에서 폴더 경로는 무시됨, 파일명만 사용됨)
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -170,7 +192,11 @@ async function handleTestMode(blob, fileName, shapesData) {
   link.click();
   URL.revokeObjectURL(link.href);
 
+  setIslandNo(Math.floor(Math.random() * 365));
+
+  console.log(category);
   // shapesData를 JSON 파일로 저장
+
   saveShapesDataAsJson(shapesData, fileName);
 
   await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -179,7 +205,13 @@ async function handleTestMode(blob, fileName, shapesData) {
 }
 
 /** 실제 모드 처리 (Firebase 업로드) */
-async function handleProductionMode(blob, fileName, shapesData, setIslandNo) {
+async function handleProductionMode(
+  blob,
+  fileName,
+  shapesData,
+  setIslandNo,
+  category
+) {
   const storageRef = ref(storage, `drawings/${fileName}`);
 
   try {
@@ -193,6 +225,7 @@ async function handleProductionMode(blob, fileName, shapesData, setIslandNo) {
         imageUrl: url,
         fileName: fileName,
         createdAt: Date.now(),
+        category: category,
       },
       shapeData: shapesData || {},
     };

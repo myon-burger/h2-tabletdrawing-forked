@@ -5,6 +5,7 @@ import styles from "../styles/CompletePage.module.css";
 import InfoModal from "../components/Modals/InfoModal";
 import ImageModal from "../components/Modals/ImageModal";
 import islandInfo from "../data/islandInfo";
+import islandList from "../data/islandList.json";
 
 const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
   const [showModal, setShowModal] = useState(false);
@@ -18,6 +19,12 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
   const handleExit = () => window.location.reload();
   const infoTitle = islandInfo[islandNo]?.title || "";
   const infoContent = islandInfo[islandNo]?.content || "";
+
+  // 실제 섬 사진 파일명 (islandList에서 가져옴)
+  const islandImgFile = islandList[islandNo];
+  const islandImgSrc = islandImgFile
+    ? process.env.PUBLIC_URL + `/islandImg/${islandImgFile}`
+    : process.env.PUBLIC_URL + "/img/test2.png";
 
   return (
     <>
@@ -98,7 +105,7 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
                   />
                 </div>
               </div>
-              {/* 실제 섬 사진 (예시) */}
+              {/* 실제 섬 사진 */}
               <div className={styles.completePageImageBlock}>
                 <button
                   type="button"
@@ -106,7 +113,7 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
                   onClick={() =>
                     setImgModal({
                       open: true,
-                      src: process.env.PUBLIC_URL + "/img/test2.png",
+                      src: islandImgSrc,
                       label: infoTitle,
                     })
                   }
@@ -123,7 +130,7 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
                 </button>
                 <div className={styles.completePageIslandImage}>
                   <img
-                    src={process.env.PUBLIC_URL + "/img/test2.png"}
+                    src={islandImgSrc}
                     alt="섬 사진"
                     style={{
                       width: "100%",

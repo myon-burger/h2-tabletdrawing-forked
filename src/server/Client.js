@@ -6,12 +6,12 @@ const SERVER_API_PATH = "/api/send-filename";
 const SERVER_URL = `http://${SERVER_HOST}:${SERVER_PORT}${SERVER_API_PATH}`;
 
 // HTTP POST로 서버에 파일명 전송
-async function sendFileNameToServer(fileName) {
+async function sendToServer(drawingData) {
   try {
     const response = await fetch(SERVER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fileName }),
+      body: JSON.stringify({ drawingData }),
     });
     const result = await response.json();
     console.log("서버 응답:", result);
@@ -22,4 +22,4 @@ async function sendFileNameToServer(fileName) {
   }
 }
 
-export { sendFileNameToServer };
+export { sendToServer };

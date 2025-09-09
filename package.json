@@ -27,7 +27,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build && npx cap sync && npx cap open android",
-    "test": "react-scripts test",
+    "test": "set REACT_APP_IS_TEST=true && npm start",
     "eject": "react-scripts eject",
     "android": "npx cap add android",
     "studio": "npx cap open android"

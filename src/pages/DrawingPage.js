@@ -13,6 +13,9 @@ import QueueInfo from "../components/QueueInfo";
 import GuideModal from "../components/Modals/GuideModal";
 import ProcessingModal from "../components/Modals/ProcessingModal";
 import WarningModal from "../components/Modals/WarningModal";
+import CategoryModal from "../components/Modals/CategoryModal";
+import { handleSubmit } from "../utils/drawingUtils";
+import NoticeModal from "../components/Modals/NoticeModal";
 
 // 상수 관련
 import {
@@ -26,31 +29,47 @@ import {
  */
 const DrawingPage = ({
   setCurrentPage,
-  // showGuide,
-  // setShowGuide,
   submitImageUrl,
   setSubmitImageUrl,
   queueCount,
   queueTime,
   setIslandNo,
 }) => {
-  // const [editorInstance, setEditorInstance] = useState(null);
+  const [editorInstance, setEditorInstance] = useState(null);
   const [warningMessage, setWarningMessage] = useState();
   const [processingOpen, setProcessingOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [drawingData, setDrawingData] = useState(undefined);
+  // NoticeModal 관련 상태
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const [noticeType, setNoticeType] = useState("");
+  const [noticeConfirm, setNoticeConfirm] = useState(() => {});
 
-  // 제출 이미지 URL을 App에서 prop으로 받아옴
-  // const [imageDataUrl, setImageDataUrl] = useState(null);
-
-  // // ExportCanvasButton에서 onSubmit 호출 시 imageDataUrl 저장
-  // const handleSubmitWithProcessing = (imageDataUrl) => {
-  //   setSubmitImageUrl(imageDataUrl);
-  //   setCurrentPage("complete");
-  // };
-
-  // const setImageUrl = (imageUrl) => {
-  //   setImageDataUrl(imageUrl);
-  // };
+  // handleSubmit을 실행하는 함수
+  const onSubmit = async (selectedCategory) => {
+    if (!editorInstance) {
+      console.warn("[onSubmit] editorInstance가 없습니다.");
+      return;
+    }
+    if (!drawingData) {
+      console.warn("[onSubmit] drawingData가 없습니다.");
+      return;
+    }
+    try {
+      await handleSubmit(
+        drawingData,
+        setProcessingOpen,
+        setSubmitImageUrl,
+        setIslandNo,
+        selectedCategory,
+        setCurrentPage,
+        editorInstance
+      );
+    } catch (error) {
+      console.log(error.message || "제출 중 오류가 발생했습니다.");
+    }
+  };
 
   const components = {
     ActionsMenu: null,
@@ -59,14 +78,20 @@ const DrawingPage = ({
     PageMenu: null,
     QuickActions: null,
     OnTheCanvas: BoundsDisplay,
-    SharePanel: (props) => (
+    SharePanel: () => (
       <CanvasActionButton
-        setCurrentPage={setCurrentPage}
-        setProcessingOpen={setProcessingOpen}
+        // setCurrentPage={setCurrentPage}
+        // setProcessingOpen={setProcessingOpen}
         setWarningMessage={setWarningMessage}
         isSubmitDisabled={!!warningMessage}
-        setSubmitImageUrl={setSubmitImageUrl}
-        setIslandNo={setIslandNo}
+        // setSubmitImageUrl={setSubmitImageUrl}
+        // setIslandNo={setIslandNo}
+        // category={category}
+        setCategoryOpen={setCategoryOpen}
+        setDrawingData={setDrawingData}
+        setNoticeOpen={setNoticeOpen}
+        setNoticeType={setNoticeType}
+        setNoticeConfirm={setNoticeConfirm}
       />
     ),
   };
@@ -77,6 +102,21 @@ const DrawingPage = ({
 
   return (
     <div className={styles.drawingPage}>
+      <NoticeModal
+        open={noticeOpen}
+        type={noticeType}
+        onClose={() => setNoticeOpen(false)}
+        onConfirm={noticeConfirm}
+        editorInstance={editorInstance}
+      />
+      <CategoryModal
+        open={categoryOpen}
+        setCategoryOpen={setCategoryOpen}
+        onSubmit={onSubmit}
+        setNoticeOpen={setNoticeOpen}
+        setNoticeType={setNoticeType}
+        setNoticeConfirm={setNoticeConfirm}
+      />
       <ProcessingModal open={processingOpen} imageUrl={submitImageUrl} />
       {/* 경고 메세지 */}
       {warningMessage && (
@@ -147,7 +187,7 @@ const DrawingPage = ({
           }}
           forceMobile
           onMount={(editor) => {
-            // setEditorInstance(editor);
+            setEditorInstance(editor);
             editor.setCurrentTool("draw");
             editor.getInitialMetaForShape = (shape) => {
               return {
