@@ -1,6 +1,6 @@
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { storage, db } from "../firebase";
+// import { serverTimestamp } from "firebase/firestore";
+import { storage } from "../firebase";
 import { sendFileNameToServer } from "../server/Client";
 import { SQUARE_SIZE, isTest } from "../data/constants";
 import { Box } from "tldraw";
@@ -54,10 +54,10 @@ export async function handleSubmit(
 
   if (isTest) {
     // ✅ 테스트 모드 (로컬 다운로드 + 서버 알림)
-    await handleTestMode(blob, fileName, dataUrl, shapesData);
+    await handleTestMode(blob, fileName, shapesData);
   } else {
     // ✅ 실제 모드 (Firebase 업로드)
-    await handleProductionMode(blob, fileName, dataUrl, shapesData);
+    await handleProductionMode(blob, fileName, shapesData);
   }
 
   if (handleSubmitResult) handleSubmitResult();
@@ -136,9 +136,9 @@ async function checkHasDrawing(blob) {
 }
 
 /** 서버에 파일 이름을 전송하는 헬퍼 함수 */
-async function notifyServerWithFileName(fileName) {
+async function notify2Server(drawingData) {
   try {
-    const serverResponse = await sendFileNameToServer(fileName);
+    const serverResponse = await sendFileNameToServer(drawingData);
     console.log("서버 응답:", serverResponse);
     return serverResponse;
   } catch (err) {
@@ -148,7 +148,7 @@ async function notifyServerWithFileName(fileName) {
 }
 
 /** 테스트 모드 처리 */
-async function handleTestMode(blob, fileName, dataUrl, shapesData) {
+async function handleTestMode(blob, fileName, shapesData) {
   // PNG 다운로드 (브라우저에서 폴더 경로는 무시됨, 파일명만 사용됨)
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -157,21 +157,10 @@ async function handleTestMode(blob, fileName, dataUrl, shapesData) {
   URL.revokeObjectURL(link.href);
 
   // shapesData를 JSON 파일로 저장
-  if (shapesData) {
-    const jsonBlob = new Blob([JSON.stringify(shapesData, null, 2)], {
-      type: "application/json",
-    });
-    const jsonLink = document.createElement("a");
-    // PNG 파일명과 맞추되 확장자만 .json으로 변경
-    const jsonFileName = fileName.replace(/\.png$/i, ".json");
-    jsonLink.href = URL.createObjectURL(jsonBlob);
-    jsonLink.download = jsonFileName;
-    jsonLink.click();
-    URL.revokeObjectURL(jsonLink.href);
-  }
+  saveShapesDataAsJson(shapesData, fileName);
 
   // 서버 알림
-  await notifyServerWithFileName(fileName);
+  // await notify2Server(fileName);
 
   await new Promise((resolve) => setTimeout(resolve, 2000));
 
@@ -179,7 +168,7 @@ async function handleTestMode(blob, fileName, dataUrl, shapesData) {
 }
 
 /** 실제 모드 처리 (Firebase 업로드) */
-async function handleProductionMode(blob, fileName, dataUrl, shapesData) {
+async function handleProductionMode(blob, fileName, shapesData) {
   const storageRef = ref(storage, `drawings/${fileName}`);
 
   try {
@@ -187,30 +176,52 @@ async function handleProductionMode(blob, fileName, dataUrl, shapesData) {
     await uploadBytes(storageRef, blob);
     const url = await getDownloadURL(storageRef);
 
-    // 2. Firestore에 저장할 데이터 객체
+    // 2. 서버에 전송할 데이터 객체
     const drawingData = {
-      imageUrl: url,
-      fileName: fileName,
-      createdAt: serverTimestamp(),
-      shapesData: shapesData,
+      fileData: {
+        imageUrl: url,
+        fileName: fileName,
+        createdAt: Date.now(),
+      },
+      shapeData: shapesData || {},
     };
 
-    // 3. Firestore 문서 데이터의 대략적인 크기 확인
-    const drawingDataSizeInBytes = JSON.stringify(drawingData).length;
-    console.log(
-      `Firestore 문서 데이터의 대략적인 크기: ${drawingDataSizeInBytes} bytes`
-    );
+    // // 3. Firestore 문서 데이터의 대략적인 크기 확인
+    // const drawingDataSizeInBytes = JSON.stringify(drawingData).length;
+    // console.log(
+    //   `Firestore 문서 데이터의 대략적인 크기: ${drawingDataSizeInBytes} bytes`
+    // );
 
-    // 4. Firestore에 문서 업로드
-    const drawingDocRef = doc(db, "drawings", fileName);
-    await setDoc(drawingDocRef, drawingData);
+    // // 4. Firestore에 문서 업로드
+    // const drawingDocRef = doc(db, "drawings", fileName);
+    // await setDoc(drawingDocRef, drawingData);
 
     // 5. 서버에 알림
-    await notifyServerWithFileName(storageRef.name);
+    await notify2Server(drawingData);
+
+    saveShapesDataAsJson(drawingData, fileName);
 
     // if (handleSubmitResult) handleSubmitResult(null, dataUrl);
   } catch (err) {
     console.error(err);
     alert(`업로드 중 오류가 발생했습니다: ${err.message}`);
   }
+}
+
+/**
+ * shapesData를 JSON 파일로 저장하는 함수
+ * @param {Array|Object} data - 저장할 데이터
+ * @param {string} fileName - 기준 파일명 (확장자만 .json으로 변경)
+ */
+function saveShapesDataAsJson(data, fileName) {
+  if (!data) return;
+  const jsonBlob = new Blob([JSON.stringify(data, null, 2)], {
+    type: "application/json",
+  });
+  const jsonLink = document.createElement("a");
+  const jsonFileName = fileName.replace(/\.png$/i, ".json");
+  jsonLink.href = URL.createObjectURL(jsonBlob);
+  jsonLink.download = jsonFileName;
+  jsonLink.click();
+  URL.revokeObjectURL(jsonLink.href);
 }
