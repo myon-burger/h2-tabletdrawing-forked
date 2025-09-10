@@ -23,7 +23,7 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
   // 실제 섬 사진 파일명 (islandList에서 가져옴)
   const islandImgFile = islandList[islandNo];
   const islandImgSrc = islandImgFile
-    ? process.env.PUBLIC_URL + `/islandImg/${islandImgFile}`
+    ? process.env.PUBLIC_URL + `/islandImg/${encodeURIComponent(islandImgFile)}`
     : process.env.PUBLIC_URL + "/img/test2.png";
 
   return (
@@ -33,6 +33,7 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
         onClose={() => setShowModal(false)}
         title={infoTitle}
         content={infoContent}
+        imageSrc={islandImgSrc}
       />
       <ImageModal
         open={imgModal.open}

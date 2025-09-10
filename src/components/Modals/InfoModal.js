@@ -1,21 +1,25 @@
 import React from "react";
 import styles from "../../styles/CompletePage.module.css";
 
-const InfoModal = ({ open, onClose, title, content }) => {
+const InfoModal = ({ open, onClose, title, content, imageSrc }) => {
   if (!open) return null;
   // public 폴더 기준 경로로 배경 이미지 적용
-  const bgUrl = process.env.PUBLIC_URL + "/img/test2.png";
+  console.log(imageSrc);
   return (
     <div className={styles.infoModalOverlay} onClick={onClose}>
       <div
         className={styles.infoModal}
         onClick={(e) => e.stopPropagation()}
-        style={{
-          backgroundImage: `url(${bgUrl})`,
-          backgroundRepeat: "no-repeat",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
+        style={
+          imageSrc
+            ? {
+                backgroundImage: `url(${imageSrc})`,
+                backgroundRepeat: "no-repeat",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }
+            : {}
+        }
       >
         <div className={styles.infoModalWhiteLayer} />
         <div className={styles.infoModalInnerContent}>
