@@ -19,8 +19,8 @@ import NoticeModal from "../components/Modals/NoticeModal";
 
 // 상수 관련
 import {
-  DEFAULT_CANVAS_WIDTH,
-  DEFAULT_CANVAS_HEIGHT,
+  // DEFAULT_CANVAS_WIDTH,
+  // DEFAULT_CANVAS_HEIGHT,
   SQUARE_SIZE,
 } from "../data/constants";
 
@@ -96,10 +96,6 @@ const DrawingPage = ({
     ),
   };
 
-  // 캔버스 크기
-  const canvasWidth = DEFAULT_CANVAS_WIDTH;
-  const canvasHeight = DEFAULT_CANVAS_HEIGHT;
-
   return (
     <div className={styles.drawingPage}>
       <NoticeModal
@@ -158,79 +154,55 @@ const DrawingPage = ({
       <div
         className={styles.canvasArea}
         style={{
-          width: canvasWidth,
-          height: canvasHeight,
-          margin: "0 auto",
+          width: "100%",
+          height: "100%",
           position: "relative",
         }}
       >
         <Tldraw
           cameraOptions={{
-            constraints: {
-              bounds: {
-                x: (canvasWidth - SQUARE_SIZE) / 2,
-                y: (canvasHeight - SQUARE_SIZE) / 2 - 60,
-                w: SQUARE_SIZE + 360,
-                h: SQUARE_SIZE,
-              },
-              behavior: { x: "inside", y: "inside" },
-              padding: { x: 100, y: 100 },
-              origin: { x: 0.5, y: 0.5 },
-              initialZoom: "fit-max",
-              baseZoom: "fit-max",
-            },
             isLocked: false,
             wheelBehavior: "pan",
             panSpeed: 1,
             zoomSpeed: 1,
-            zoomSteps: [0.8, 1, 3.4],
+            zoomSteps: [0.7, 1, 3],
           }}
-          forceMobile
+          // forceMobile
           onMount={(editor) => {
             setEditorInstance(editor);
             editor.setCurrentTool("draw");
-            editor.getInitialMetaForShape = (shape) => {
-              return {
-                ...shape.meta,
-                createdAt: Date.now(),
-              };
-            };
+            editor.getInitialMetaForShape = (shape) => ({
+              ...shape.meta,
+              createdAt: Date.now(),
+            });
+
+            // just reset camera for immediate effect
+            editor.setCamera(editor.getCamera(), { reset: true });
+            editor.setCameraOptions?.({
+              constraints: {
+                bounds: {
+                  x: 0,
+                  y: 0,
+                  w: SQUARE_SIZE,
+                  h: SQUARE_SIZE,
+                },
+                behavior: { x: "inside", y: "inside" },
+                padding: { x: 50, y: 50 },
+                origin: { x: 0.5, y: 0.5 },
+                initialZoom: "fit-max",
+                baseZoom: "fit-max",
+              },
+            });
           }}
           overrides={{
             tools: (_editor, tools) => {
-              // 불필요한 도구 제거
-              [
-                "line",
-                "text",
-                "note",
-                "arrow",
-                "label",
-                "frame",
-                "highlight",
-                "laser",
-                "asset",
-                "embed",
-                "arrow-down",
-                "arrow-left",
-                "arrow-right",
-                "arrow-up",
-                "check-box",
-                "cloud",
-                "diamond",
-                "ellipse",
-                "heart",
-                "hexagon",
-                "octagon",
-                "oval",
-                "pentagon",
-                "rectangle",
-                "rhombus",
-                "rhombus-2",
-                "star",
-                "trapezoid",
-                "triangle",
-                "x-box",
-              ].forEach((tool) => delete tools[tool]);
+              // 표시할 도구 목록
+              const allowed = ["draw", "eraser", "select", "hand"]; // draw, eraser, select(선택), hand(손) 도구 표시
+              Object.keys(tools).forEach((tool) => {
+                if (!allowed.includes(tool)) {
+                  delete tools[tool];
+                }
+              });
               return tools;
             },
           }}

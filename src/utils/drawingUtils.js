@@ -243,7 +243,7 @@ async function handleProductionMode(
     // 5. 서버에 알림
     await notify2Server(drawingData, setIslandNo);
 
-    saveShapesDataAsJson(drawingData, fileName);
+    // saveShapesDataAsJson(drawingData, fileName);
 
     // if (handleSubmitResult) handleSubmitResult(null, dataUrl);
   } catch (err) {

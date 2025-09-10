@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useEditor, track } from "@tldraw/tldraw";
 import styles from "../styles/DrawingPage.module.css";
-import { SQUARE_SIZE } from "../data/constants";
+// import { SQUARE_SIZE } from "../data/constants";
 import { validateDrawing } from "../utils/drawingUtils";
 
 /**
@@ -81,7 +81,6 @@ export function CanvasActionButton({
     </div>
   );
 }
-
 /**
  * 캡처 영역(정사각형) 표시 컴포넌트
  * - 드로잉 캔버스에서 실제 캡처될 영역을 시각적으로 표시
@@ -94,14 +93,23 @@ export const BoundsDisplay = track(() => {
 
   const {
     constraints: {
-      bounds: { x, y },
+      bounds: { x, y, w, h },
     },
   } = cameraOptions;
 
   return (
-    <div
-      className={styles.boundsDisplay}
-      style={{ top: y, left: x, width: SQUARE_SIZE, height: SQUARE_SIZE }}
-    />
+    <>
+      <div
+        className={styles.boundsDisplay}
+        style={{
+          position: "absolute", // 부모의 중앙을 기준으로 요소를 이동
+          top: y,
+          left: x,
+          // transform: "translate(50%, 50%)",
+          width: w,
+          height: h,
+        }}
+      />
+    </>
   );
 });
