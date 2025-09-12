@@ -20,7 +20,7 @@ const MainPage = ({
   queueCount,
   queueTime,
 }) => {
-  const [showQueueModal, setShowQueueModal] = useState(false);
+  const [showSubmitDisable, setshowSubmitDisable] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
 
   const videoRef = useRef(null);
@@ -41,7 +41,7 @@ const MainPage = ({
 
   const handleStartClick = () => {
     if (queueCount >= MAX_SUBMIT_COUNT) {
-      setShowQueueModal(true);
+      setshowSubmitDisable(true);
     } else {
       setShowGuide(true);
     }
@@ -75,9 +75,9 @@ const MainPage = ({
           {showGuide && <GuideModal onClose={handleGuideConfirm} />}
         </div>
       </div>
-      {showQueueModal && (
+      {showSubmitDisable && (
         <SubmitDisabledModal
-          onClose={() => setShowQueueModal(false)}
+          onClose={() => setshowSubmitDisable(false)}
           queueCount={queueCount}
           queueTime={queueTime}
         />

@@ -5,6 +5,8 @@ const config: CapacitorConfig = {
   appName: "drawing-app",
   webDir: "build",
   server: {
+    url: "http://192.168.0.179:3000",
+    cleartext: true,
     hostname: "localhost",
     iosScheme: "http",
     androidScheme: "http",

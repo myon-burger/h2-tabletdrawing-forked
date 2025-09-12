@@ -7,31 +7,31 @@ export default function useQueueInfo() {
   const [queueCount, setQueueCount] = useState(0);
   const [queueTime, setQueueTime] = useState(0);
 
+  // fetchQueue를 외부에서 쓸 수 있도록 선언부를 useEffect 밖으로 이동
+  // queueCount만 갱신, queueTime은 최초 1회만 세팅
+  const fetchQueue = async (setTime = false) => {
+    try {
+      const drawingsRef = ref(storage, "drawings");
+      let count = 0;
+      try {
+        const res = await listAll(drawingsRef);
+        count = res.items.length;
+      } catch (err) {
+        console.error("[useQueueInfo] Error in listAll:", err);
+      }
+      setQueueCount(count);
+      if (setTime) setQueueTime(count * WAIT_PER_ITEM);
+    } catch (err) {
+      console.error("[useQueueInfo] Error fetching drawings count:", err);
+      setQueueCount(0);
+      if (setTime) setQueueTime(0);
+    }
+  };
+
   useEffect(() => {
     let timer;
-
-    const fetchQueue = async () => {
-      try {
-        // Count files in 'drawings' folder in Firebase Storage
-        const drawingsRef = ref(storage, "drawings");
-        let count = 0;
-        try {
-          const res = await listAll(drawingsRef);
-          count = res.items.length;
-          // console.log("[useQueueInfo] drawings count:", count);
-        } catch (err) {
-          console.error("[useQueueInfo] Error in listAll:", err);
-        }
-        setQueueCount(count);
-        setQueueTime(count * WAIT_PER_ITEM);
-      } catch (err) {
-        console.error("[useQueueInfo] Error fetching drawings count:", err);
-        setQueueCount(0);
-        setQueueTime(0);
-      }
-    };
-    fetchQueue();
-    timer = setInterval(fetchQueue, REFRESH_INTERVAL * 1000);
+    fetchQueue(true); // 최초 1회만 queueTime 세팅
+    timer = setInterval(() => fetchQueue(false), REFRESH_INTERVAL * 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -45,5 +45,7 @@ export default function useQueueInfo() {
     }
   }, [queueTime]);
 
-  return { queueCount, queueTime };
+  // refetch는 queueTime도 새로 세팅
+  const refetch = () => fetchQueue(true);
+  return { queueCount, queueTime, refetch };
 }

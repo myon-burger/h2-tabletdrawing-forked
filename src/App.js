@@ -30,7 +30,15 @@ const App = () => {
   // const [showSubmitModal, setShowSubmitModal] = useState(false);
 
   // 대기열 변수 관리
-  const { queueCount, queueTime } = useQueueInfo();
+  const { queueCount, queueTime, refetch } = useQueueInfo();
+  // 메인 페이지로 '진입'할 때만 refetch 실행
+  const prevPageRef = useRef(currentPage);
+  useEffect(() => {
+    if (prevPageRef.current !== "main" && currentPage === "main" && refetch) {
+      refetch();
+    }
+    prevPageRef.current = currentPage;
+  }, [currentPage, refetch]);
 
   // 타이머 관리
   const timeoutRef = useRef(null);

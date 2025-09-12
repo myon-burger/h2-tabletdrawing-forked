@@ -6,16 +6,29 @@ import InfoModal from "../components/Modals/InfoModal";
 import ImageModal from "../components/Modals/ImageModal";
 import islandInfo from "../data/islandInfo";
 import islandList from "../data/islandList.json";
+import { MAX_SUBMIT_COUNT } from "../data/constants";
+import useQueueInfo from "../hooks/useQueueInfo";
 
 const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
-  const [showModal, setShowModal] = useState(false);
+  const [infoModal, setInfoModal] = useState(false);
   // 이미지 모달 상태: { open: bool, src: string|null, label: string|null }
   const [imgModal, setImgModal] = useState({
     open: false,
     src: null,
     label: null,
   });
-  const handleStartOver = () => setCurrentPage("drawing");
+  const [exceedModal, setExceedModal] = useState(false);
+  const { queueCount } = useQueueInfo();
+
+  const handleStartOver = () => {
+    // setExceedModal(true);
+    if (queueCount >= MAX_SUBMIT_COUNT) {
+      setExceedModal(true);
+    } else {
+      setCurrentPage("drawing");
+    }
+  };
+
   const handleExit = () => window.location.reload();
   const infoTitle = islandInfo[islandNo]?.title || "";
   const infoContent = islandInfo[islandNo]?.content || "";
@@ -28,9 +41,10 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
 
   return (
     <>
+      <QueueExceededModal open={exceedModal} setCurrentPage={setCurrentPage} />
       <InfoModal
-        open={showModal}
-        onClose={() => setShowModal(false)}
+        open={infoModal}
+        onClose={() => setInfoModal(false)}
         title={infoTitle}
         content={infoContent}
         imageSrc={islandImgSrc}
@@ -40,6 +54,7 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
         onClose={() => setImgModal({ open: false, src: null, label: null })}
         src={imgModal.src}
         label={imgModal.label}
+        setInfoModal={setInfoModal}
       />
       <div className={styles.completePageRoot}>
         <div className={styles.completePageSplit}>
@@ -149,7 +164,7 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
                 <button
                   type="button"
                   className={styles.completePageInfoEnlargeBtn}
-                  onClick={() => setShowModal(true)}
+                  onClick={() => setInfoModal(true)}
                 >
                   크게 보기
                 </button>
@@ -171,3 +186,66 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
 };
 
 export default CompletePage;
+
+// 제출 대기열 초과 알림 모달
+const QueueExceededModal = ({ open, setCurrentPage }) => {
+  if (!open) return null;
+  return (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100vw",
+        height: "100vh",
+        background: "rgba(0,0,0,0.35)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 9999,
+      }}
+    >
+      <div
+        style={{
+          background: "#fff",
+          borderRadius: 16,
+          padding: "2rem 2.5rem 1.5rem 2.5rem",
+          boxShadow: "0 2px 18px 0 rgba(37,99,235,0.13)",
+          minWidth: 280,
+          maxWidth: "90vw",
+          textAlign: "center",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div
+          style={{
+            fontSize: "1.1rem",
+            fontWeight: 600,
+            color: "#2341a0",
+            marginBottom: "1.5rem",
+          }}
+        >
+          제출 가능한 대기열이 초과되어
+          <br />
+          메인 페이지로 돌아갑니다
+        </div>
+        <button
+          style={{
+            background: "#2341a0",
+            color: "#fff",
+            border: "none",
+            borderRadius: 8,
+            padding: "0.6rem 1.5rem",
+            fontWeight: 600,
+            fontSize: "1rem",
+            cursor: "pointer",
+            marginTop: "0.5rem",
+          }}
+          onClick={() => setCurrentPage("main")}
+        >
+          확인
+        </button>
+      </div>
+    </div>
+  );
+};

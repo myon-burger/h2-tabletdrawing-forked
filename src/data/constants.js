@@ -6,7 +6,7 @@ export const TIMER_SECONDS = 90;
 // ──────────────────────────────────────────────
 // 최대 대기열 개수(개)
 // 위치: MainPage.js, SubmitDisalbledModal.js
-export const MAX_SUBMIT_COUNT = 100;
+export const MAX_SUBMIT_COUNT = 20;
 
 // ──────────────────────────────────────────────
 // tldraw 카메라 영역(px)

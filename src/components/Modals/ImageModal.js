@@ -1,12 +1,24 @@
 import React from "react";
 import styles from "../../styles/CompletePage.module.css";
 
-const ImageModal = ({ open, onClose, src, label }) => {
+const isIslandImg = (src) => {
+  // public/islandImg 폴더의 이미지는 src에 "/islandImg/"가 포함됨
+  if (!src) return false;
+  try {
+    const url = new URL(src, window.location.origin);
+    return url.pathname.startsWith("/islandImg/");
+  } catch {
+    // src가 상대경로일 경우
+    return src.startsWith("/islandImg/");
+  }
+};
+
+const ImageModal = ({ open, onClose, src, label, setInfoModal }) => {
   if (!open) return null;
   return (
     <div className={styles.infoModalOverlay} onClick={onClose}>
       <div
-        className={styles.infoModal}
+        className={styles.imgInfoModal}
         style={{
           maxWidth: 600,
           width: "90vw",
@@ -67,9 +79,47 @@ const ImageModal = ({ open, onClose, src, label }) => {
         >
           {label}
         </div>
-        <button className={styles.infoModalCloseBtn} onClick={onClose}>
-          닫기
-        </button>
+        {/* 정보 보기 버튼: src가 /islandImg/ 폴더의 이미지일 때만 표시 */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            width: "100%",
+            gap: "0.5rem",
+            marginTop: "0.5rem",
+          }}
+        >
+          {isIslandImg(src) ? (
+            <>
+              <button
+                className={styles.infoModalInfoBtn}
+                onClick={() => setInfoModal(true)}
+                style={{ alignSelf: "flex-start" }}
+              >
+                정보 보기
+              </button>
+              <div style={{ flex: 1 }} />
+              <button
+                className={styles.infoModalCloseBtn}
+                onClick={onClose}
+                style={{ alignSelf: "flex-end" }}
+              >
+                닫기
+              </button>
+            </>
+          ) : (
+            <>
+              <div />
+              <button
+                className={styles.infoModalCloseBtn}
+                onClick={onClose}
+                style={{ marginLeft: "auto", alignSelf: "flex-end" }}
+              >
+                닫기
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

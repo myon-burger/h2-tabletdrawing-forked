@@ -6,7 +6,13 @@ const InfoModal = ({ open, onClose, title, content, imageSrc }) => {
   // public 폴더 기준 경로로 배경 이미지 적용
   console.log(imageSrc);
   return (
-    <div className={styles.infoModalOverlay} onClick={onClose}>
+    <div
+      className={styles.infoModalOverlay}
+      onClick={onClose}
+      style={{
+        zIndex: 9999,
+      }}
+    >
       <div
         className={styles.infoModal}
         onClick={(e) => e.stopPropagation()}

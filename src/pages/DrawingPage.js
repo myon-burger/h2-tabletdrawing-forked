@@ -161,6 +161,19 @@ const DrawingPage = ({
       >
         <Tldraw
           cameraOptions={{
+            constraints: {
+              bounds: {
+                x: 0,
+                y: 0,
+                w: SQUARE_SIZE,
+                h: SQUARE_SIZE,
+              },
+              behavior: { x: "inside", y: "inside" },
+              padding: { x: 70, y: 70 },
+              origin: { x: 0.5, y: 0.5 },
+              initialZoom: "fit-max",
+              baseZoom: "fit-max",
+            },
             isLocked: false,
             wheelBehavior: "pan",
             panSpeed: 1,
@@ -175,24 +188,8 @@ const DrawingPage = ({
               ...shape.meta,
               createdAt: Date.now(),
             });
-
-            // just reset camera for immediate effect
+            // editor.setCamera({ ...editor.getCamera(), x: 0, y: 0, z: 0.7 }); //초기 줌 및 reset
             editor.setCamera(editor.getCamera(), { reset: true });
-            editor.setCameraOptions?.({
-              constraints: {
-                bounds: {
-                  x: 0,
-                  y: 0,
-                  w: SQUARE_SIZE,
-                  h: SQUARE_SIZE,
-                },
-                behavior: { x: "inside", y: "inside" },
-                padding: { x: 50, y: 50 },
-                origin: { x: 0.5, y: 0.5 },
-                initialZoom: "fit-max",
-                baseZoom: "fit-max",
-              },
-            });
           }}
           overrides={{
             tools: (_editor, tools) => {

@@ -185,7 +185,7 @@
   justify-content: center;
   align-items: center;
   background: rgba(255, 255, 255, 0.1);
-  padding: 4rem 3.5rem;
+  padding: 2rem 1.5rem;
   gap: 2.5rem;
   min-width: 220px;
 }
@@ -197,7 +197,7 @@
   display: flex;
   flex-direction: row;
   gap: 2.7rem;
-  margin-bottom: 1.5rem;
+  /* margin-bottom: 1.5rem; */
 }
 
 .completePageImageBlock {
@@ -267,10 +267,10 @@
 .completePageUserImage,
 .completePageIslandImage {
   width: 100%;
-  height: auto;
+  height: 100%;
   aspect-ratio: 1/1;
-  max-width: 220px;
-  max-height: 220px;
+  max-width: 240px;
+  max-height: 240px;
   min-width: 100px;
   min-height: 100px;
   border-radius: 1.2rem;
@@ -294,6 +294,7 @@
    ===================== */
 .completePageIslandInfo {
   width: 100%;
+  height: 40%;
   max-width: 600px;
   min-height: 70px;
   background: rgba(0, 0, 0, 0.07);
@@ -345,6 +346,20 @@
 .infoModal {
   border-radius: 22px;
   box-shadow: 0 8px 40px 0 rgba(37, 99, 235, 0.18), 0 2px 8px rgba(0, 0, 0, 0.1);
+  width: 60vw;
+  height: 60vh;
+  padding: 3.2rem 3rem 2.2rem 3rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  animation: modalPop 0.18s cubic-bezier(0.4, 1.6, 0.6, 1) 1;
+  border: 1.5px solid #b6c3f7;
+  overflow: hidden;
+}
+
+.imgInfoModal {
+  border-radius: 22px;
+  box-shadow: 0 8px 40px 0 rgba(37, 99, 235, 0.18), 0 2px 8px rgba(0, 0, 0, 0.1);
   max-width: 99vw;
   width: 900px;
   max-height: 90vh;
@@ -379,6 +394,7 @@
   color: #2341a0;
   letter-spacing: 0.01em;
   text-shadow: 0 2px 8px #e0e7ff;
+  flex-shrink: 0;
 }
 
 .infoModalContent {
@@ -438,11 +454,27 @@
   transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
-.infoModalCloseBtn:hover {
+.infoModalInfoBtn {
+  align-self: flex-start;
+  background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.08rem;
+  padding: 0.55rem 1.5rem;
+  cursor: pointer;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.13);
+  margin-top: 0.2rem;
+  letter-spacing: 0.01em;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+/* .infoModalCloseBtn:hover {
   background: linear-gradient(90deg, #1e40af 0%, #2563eb 100%);
   color: #e0e7ff;
   box-shadow: 0 4px 16px rgba(37, 99, 235, 0.18);
-}
+} */
 
 .infoModalTopImage {
   width: 100%;
