@@ -38,11 +38,6 @@ export async function validateDrawing(editor, handleSubmitError) {
 
 /**
  * 그림을 PNG로 내보내거나 Firebase Storage에 업로드하는 함수
- * @param {object} params - { shapeIds, box, blob, ... }
- * @param {function} setProcessingOpen - 프로세싱 모달 상태 변경 함수
- * @param {function} setSubmitImageUrl - 이미지 URL 상태 변경 함수
- * @param {function} setIslandNo - 서버에서 받은 islandNo 상태 변경 함수
- * @param {string} category - 카테고리
  */
 export async function handleSubmit(
   { shapeIds, box, blob },
@@ -72,16 +67,21 @@ export async function handleSubmit(
   const shapesData = getFilteredShapesData(allShapes, box);
 
   const fileName = `drawing_${Date.now()}.png`;
-  if (isTest) {
-    await handleTestMode(blob, fileName, shapesData, setIslandNo, category);
-  } else {
-    await handleProductionMode(
-      blob,
-      fileName,
-      shapesData,
-      setIslandNo,
-      category
-    );
+  try {
+    if (isTest) {
+      await handleTestMode(blob, fileName, shapesData, setIslandNo, category);
+    } else {
+      await handleProductionMode(
+        blob,
+        fileName,
+        shapesData,
+        setIslandNo,
+        category
+      );
+    }
+  } catch (err) {
+    // if (setProcessingOpen) setProcessingOpen(false);
+    throw err; // 호출자에게 오류 전달
   }
 
   if (setCurrentPage) setCurrentPage("complete");
@@ -94,26 +94,63 @@ export async function handleSubmit(
  * @returns {Array} 변환된 shape 데이터 배열
  */
 function getFilteredShapesData(allShapes, box) {
-  // shapeData 최적화: 불필요한 필드 제거, 좌표 소수점 2자리 제한
   return allShapes
-    .filter((shape) => shape.type === "draw")
+    .filter((shape) => {
+      // 기준 box의 좌표
+      const boxMinX = box.x;
+      const boxMinY = box.y;
+      const boxMaxX = box.x + SQUARE_SIZE;
+      const boxMaxY = box.y + SQUARE_SIZE;
+
+      // segments의 points가 있는 경우만 검사 (fallback 제거)
+      if (shape.props.segments && Array.isArray(shape.props.segments)) {
+        for (const segment of shape.props.segments) {
+          if (!segment.points) continue;
+          for (const pt of segment.points) {
+            const absX = shape.x + pt.x;
+            const absY = shape.y + pt.y;
+            if (
+              absX >= boxMinX &&
+              absX <= boxMaxX &&
+              absY >= boxMinY &&
+              absY <= boxMaxY
+            ) {
+              console.log(
+                `[필터] shape: ${shape.id} → 포함 (포인트 ${absX},${absY} 박스 안)`
+              );
+              return true;
+            }
+          }
+        }
+        console.log(`[필터] shape: ${shape.id} → 제외 (포인트 없음)`);
+        return false;
+      }
+
+      // segments가 없으면 무조건 제외 (fallback 없음)
+      console.log(`[필터] shape: ${shape.id} → 제외 (segments 없음)`);
+      return false;
+    })
     .map((shape) => {
       const newX = +(shape.x - box.x).toFixed(2);
       const newY = +(SQUARE_SIZE - (shape.y - box.y)).toFixed(2);
       return {
-        id: shape.id,
+        name: shape.id,
         color: shape.props.color,
+        w: shape.props.w,
+        h: shape.props.h,
         x: newX,
         y: newY,
-        points: shape.props.segments.flatMap((s) =>
-          Array.isArray(s.points)
-            ? s.points.map((pt) => {
-                let x = +pt.x.toFixed(2);
-                let y = +(pt.y === 0 ? 0 : -pt.y).toFixed(2);
-                return { x, y };
-              })
-            : []
-        ),
+        points: shape.props.segments
+          ? shape.props.segments.flatMap((s) =>
+              Array.isArray(s.points)
+                ? s.points.map((pt) => {
+                    let x = +(pt.x + newX).toFixed(2);
+                    let y = +(-pt.y + newY).toFixed(2);
+                    return { x, y };
+                  })
+                : []
+            )
+          : [],
       };
     });
 }
@@ -172,7 +209,7 @@ async function notify2Server(drawingData, setIslandNo) {
     }
     return serverResponse;
   } catch (err) {
-    console.error("서버 통신 오류:", err);
+    console.error(err);
     // 필요시 에러를 다시 throw할 수 있음
   }
 }
@@ -192,12 +229,30 @@ async function handleTestMode(
   link.click();
   URL.revokeObjectURL(link.href);
 
-  setIslandNo(Math.floor(Math.random() * 365));
+  // shapesData를 JSON 파일로 저장
+  // saveShapesDataAsJson(shapesData, fileName);
+
+  // 테스트 모드에서도 서버에 JSON 데이터 전송
+  try {
+    const drawingData = {
+      fileData: {
+        imageUrl: null, // 테스트 모드에서는 실제 업로드하지 않음
+        fileName: fileName,
+        createdAt: Date.now(),
+        category: category,
+      },
+      shapeData: shapesData || {},
+    };
+
+    await notify2Server(drawingData, setIslandNo);
+    console.log("테스트 모드: 서버에 JSON 데이터 전송 완료");
+  } catch (err) {
+    console.error("테스트 모드: 서버 전송 실패", err);
+    // 테스트 모드에서는 서버 전송 실패해도 랜덤 islandNo 설정
+    setIslandNo(Math.floor(Math.random() * 365));
+  }
 
   console.log(category);
-  // shapesData를 JSON 파일로 저장
-
-  saveShapesDataAsJson(shapesData, fileName);
 
   await new Promise((resolve) => setTimeout(resolve, 2000));
 
@@ -212,14 +267,25 @@ async function handleProductionMode(
   setIslandNo,
   category
 ) {
-  const storageRef = ref(storage, `drawings/${fileName}`);
-
   try {
-    // 1. Storage에 이미지 업로드
+    // 1. 서버에 신호만 먼저 보냄 (예: { signal: true } 등)
+    const signalResponse = await sendToServer({
+      signal: true,
+    });
+    if (!signalResponse || signalResponse.success !== true) {
+      if (signalResponse) {
+        throw new Error(`response: ${JSON.stringify(signalResponse)}`);
+      } else {
+        throw new Error("signalResponse is undefined or null");
+      }
+    }
+
+    // 2. Storage에 이미지 업로드
+    const storageRef = ref(storage, `drawings/${fileName}`);
     await uploadBytes(storageRef, blob);
     const url = await getDownloadURL(storageRef);
 
-    // 2. 서버에 전송할 데이터 객체
+    // 3. 서버에 전송할 데이터 객체
     const drawingData = {
       fileData: {
         imageUrl: url,
@@ -230,42 +296,27 @@ async function handleProductionMode(
       shapeData: shapesData || {},
     };
 
-    // // 3. Firestore 문서 데이터의 대략적인 크기 확인
-    // const drawingDataSizeInBytes = JSON.stringify(drawingData).length;
-    // console.log(
-    //   `Firestore 문서 데이터의 대략적인 크기: ${drawingDataSizeInBytes} bytes`
-    // );
-
-    // // 4. Firestore에 문서 업로드
-    // const drawingDocRef = doc(db, "drawings", fileName);
-    // await setDoc(drawingDocRef, drawingData);
-
-    // 5. 서버에 알림
+    // 4. 서버에 실제 데이터 전송
     await notify2Server(drawingData, setIslandNo);
-
-    // saveShapesDataAsJson(drawingData, fileName);
-
-    // if (handleSubmitResult) handleSubmitResult(null, dataUrl);
   } catch (err) {
-    console.error(err);
-    alert(`업로드 중 오류가 발생했습니다: ${err.message}`);
+    throw new Error(`${err}`);
   }
 }
 
-/**
- * shapesData를 JSON 파일로 저장하는 함수
- * @param {Array|Object} data - 저장할 데이터
- * @param {string} fileName - 기준 파일명 (확장자만 .json으로 변경)
- */
-function saveShapesDataAsJson(data, fileName) {
-  if (!data) return;
-  const jsonBlob = new Blob([JSON.stringify(data, null, 2)], {
-    type: "application/json",
-  });
-  const jsonLink = document.createElement("a");
-  const jsonFileName = fileName.replace(/\.png$/i, ".json");
-  jsonLink.href = URL.createObjectURL(jsonBlob);
-  jsonLink.download = jsonFileName;
-  jsonLink.click();
-  URL.revokeObjectURL(jsonLink.href);
-}
+// /**
+//  * shapesData를 JSON 파일로 저장하는 함수
+//  * @param {Array|Object} data - 저장할 데이터
+//  * @param {string} fileName - 기준 파일명 (확장자만 .json으로 변경)
+//  */
+// function saveShapesDataAsJson(data, fileName) {
+//   if (!data) return;
+//   const jsonBlob = new Blob([JSON.stringify(data, null, 2)], {
+//     type: "application/json",
+//   });
+//   const jsonLink = document.createElement("a");
+//   const jsonFileName = fileName.replace(/\.png$/i, ".json");
+//   jsonLink.href = URL.createObjectURL(jsonBlob);
+//   jsonLink.download = jsonFileName;
+//   jsonLink.click();
+//   URL.revokeObjectURL(jsonLink.href);
+// }

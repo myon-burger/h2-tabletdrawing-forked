@@ -9,9 +9,6 @@ import { validateDrawing } from "../utils/drawingUtils";
  * - 새로 그리기: 현재 페이지의 모든 도형 삭제
  * - 제출하기: handleExport 실행
  * - 제출 불가 시 onDisabledClick 실행
- * @param {function} handleSubmitWithProcessing - 제출 후 실행 콜백
- * @param {boolean} isSubmitDisabled - 제출 비활성화 여부
- * @param {function} onDisabledClick - 제출 불가 시 실행 콜백
  */
 export function CanvasActionButton({
   setWarningMessage,

@@ -67,7 +67,9 @@ const DrawingPage = ({
         editorInstance
       );
     } catch (error) {
+      alert(error.message);
       console.log(error.message || "제출 중 오류가 발생했습니다.");
+      setProcessingOpen(false);
     }
   };
 
