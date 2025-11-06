@@ -8,6 +8,7 @@ import React, { useEffect, useState, useRef } from "react";
 import SubmitDisabledModal from "../components/Modals/SubmitDisabledModal";
 import GuideModal from "../components/Modals/GuideModal";
 import QueueInfo from "../components/QueueInfo";
+import AdminModal from "../components/Modals/AdminModal";
 import { MAX_SUBMIT_COUNT } from "../data/constants";
 
 // 4. 스타일 및 리소스
@@ -22,6 +23,9 @@ const MainPage = ({
 }) => {
   const [showSubmitDisable, setshowSubmitDisable] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [adminTapCount, setAdminTapCount] = useState(0);
+  const [showAdmin, setShowAdmin] = useState(false);
+  const tapTimeout = useRef(null);
 
   const videoRef = useRef(null);
   // 페이지가 로딩될 때 비디오를 미리 load
@@ -47,8 +51,33 @@ const MainPage = ({
     }
   };
 
+  // 우상단 투명 버튼 클릭 핸들러
+  const handleAdminTap = () => {
+    if (adminTapCount === 0) {
+      // 첫 탭 시 타이머 시작
+      if (tapTimeout.current) clearTimeout(tapTimeout.current);
+      tapTimeout.current = setTimeout(() => setAdminTapCount(0), 500);
+    }
+    setAdminTapCount((prev) => {
+      const next = prev + 1;
+      if (next === 3) {
+        setShowAdmin(true);
+        setAdminTapCount(0);
+        if (tapTimeout.current) clearTimeout(tapTimeout.current);
+      }
+      return next === 3 ? 0 : next;
+    });
+  };
+
   return (
     <div className={styles.mainPage}>
+      {/* 우상단 투명 터치 버튼 */}
+      <button
+        className={styles.hiddenAdminButton}
+        onClick={handleAdminTap}
+        aria-label="관리자 진입"
+        tabIndex={-1}
+      />
       {/* 배경 영상 */}
       <video
         ref={videoRef}
@@ -82,6 +111,7 @@ const MainPage = ({
           queueTime={queueTime}
         />
       )}
+      {showAdmin && <AdminModal onClose={() => setShowAdmin(false)} />}
     </div>
   );
 };

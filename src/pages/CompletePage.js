@@ -5,7 +5,7 @@ import styles from "../styles/CompletePage.module.css";
 import InfoModal from "../components/Modals/InfoModal";
 import ImageModal from "../components/Modals/ImageModal";
 import islandInfo from "../data/islandInfo";
-import islandList from "../data/islandList.json";
+//import islandList from "../data/islandList.json";
 import { MAX_SUBMIT_COUNT } from "../data/constants";
 import useQueueInfo from "../hooks/useQueueInfo";
 
@@ -33,11 +33,9 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
   const infoTitle = islandInfo[islandNo]?.title || "";
   const infoContent = islandInfo[islandNo]?.content || "";
 
-  // 실제 섬 사진 파일명 (islandList에서 가져옴)
-  const islandImgFile = islandList[islandNo];
-  const islandImgSrc = islandImgFile
-    ? process.env.PUBLIC_URL + `/islandImg/${encodeURIComponent(islandImgFile)}`
-    : process.env.PUBLIC_URL + "/img/test2.png";
+  // 실제 섬 사진 파일명 (islandNo에서 파일명 생성)
+  const islandImgFile = String(islandNo).padStart(3, "0") + ".png";
+  const islandImgSrc = process.env.PUBLIC_URL + `/islandImg/${islandImgFile}`;
 
   return (
     <>

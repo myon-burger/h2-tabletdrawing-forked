@@ -370,6 +370,7 @@ const info = [
   "초도권역, 중결섬",
   "초도권역, 진대섬",
   "초도권역, 초도",
+  "초도권역, 치섬",
 ];
 
 const islandInfo = info.map((title) => ({

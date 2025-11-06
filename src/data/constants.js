@@ -1,7 +1,7 @@
 // ──────────────────────────────────────────────
 // 메인화면으로 돌아가는 대기시간(초)
 // 위치: App.js
-export const TIMER_SECONDS = 90;
+export const TIMER_SECONDS = 300;
 
 // ──────────────────────────────────────────────
 // 최대 대기열 개수(개)
@@ -17,7 +17,7 @@ export const DEFAULT_CANVAS_HEIGHT = 600;
 // ──────────────────────────────────────────────
 // 캡쳐 영역(px, 1:1)
 // 위치: DrawingPage.js, DrawingComps.js
-export const SQUARE_SIZE = 500;
+export const SQUARE_SIZE = 512;
 
 // ──────────────────────────────────────────────
 // 테스트 모드 여부 (true: 다운로드, false: 업로드)
@@ -33,4 +33,4 @@ export const WAIT_PER_ITEM = 90;
 // ──────────────────────────────────────────────
 // 대기열 갱신 시간(초)
 // 위치: useQueueInfo.js
-export const REFRESH_INTERVAL = 60;
+export const REFRESH_INTERVAL = 20;

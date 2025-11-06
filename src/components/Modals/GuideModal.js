@@ -52,10 +52,15 @@ const buttonStyle = {
   padding: "8px 24px",
   fontSize: "1rem",
   cursor: "pointer",
-  transition: "background 0.15s",
+  transition: "background 0.15s, transform 0.12s, filter 0.12s",
+  outline: "none",
+  WebkitTapHighlightColor: "transparent",
 };
 
 export default function GuideModal({ onClose }) {
+  // 버튼 active 스타일 적용을 위한 state
+  const [active, setActive] = React.useState(false);
+
   return (
     <div style={overlayStyle}>
       <div style={boxStyle}>
@@ -67,7 +72,24 @@ export default function GuideModal({ onClose }) {
             </li>
           ))}
         </ul>
-        <button style={buttonStyle} onClick={onClose}>
+        <button
+          style={{
+            ...buttonStyle,
+            ...(active
+              ? {
+                  transform: "scale(0.97)",
+                  filter: "brightness(0.93)",
+                }
+              : {}),
+          }}
+          onMouseDown={() => setActive(true)}
+          onMouseUp={() => setActive(false)}
+          onMouseLeave={() => setActive(false)}
+          onTouchStart={() => setActive(true)}
+          onTouchEnd={() => setActive(false)}
+          onBlur={() => setActive(false)}
+          onClick={onClose}
+        >
           확인
         </button>
       </div>

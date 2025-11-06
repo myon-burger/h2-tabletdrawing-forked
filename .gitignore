@@ -30,3 +30,5 @@ public/video/
 public/img
 public/islandImg
 /scripts
+/.venv
+/.nodeenv

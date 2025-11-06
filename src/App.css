@@ -41,3 +41,10 @@ html,
     transform: rotate(360deg);
   }
 }
+
+button,
+button:focus,
+button:active {
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}

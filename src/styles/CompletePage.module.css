@@ -1,34 +1,48 @@
 .completePageInfoEnlargeBtn {
-  font-size: 1.08rem;
-  color: #2563eb;
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+
+  /* 어두운 푸른 민트 계열 */
+  background: #164e63; /* 어두운 청록 */
+  color: #e0f2fe; /* 밝은 하늘색 글자 */
+  border: 2px solid #38bdf8; /* 선명한 푸른 민트 */
+  box-shadow: 0 2px 12px rgba(22, 78, 99, 0.18);
+  font-size: 1rem;
   font-weight: 700;
-  background: linear-gradient(90deg, #e0e7ff 0%, #fff 100%);
-  border: 2.5px solid #2563eb;
-  padding: 0.32em 1.5em;
-  border-radius: 2em;
+  padding: 0.36em 1.25em;
+  border-radius: 1.7em;
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
-  transition: box-shadow 0.18s, border 0.18s, color 0.18s, background 0.18s;
-  min-width: 6.5em;
-  margin-left: 1em;
-  margin-bottom: 0.4em;
-  box-shadow: 0 4px 18px rgba(37, 99, 235, 0.13), 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: background 0.15s, color 0.15s, border 0.15s, box-shadow 0.13s,
+    transform 0.13s, filter 0.13s;
+  min-width: 5em;
+  margin: 0;
   outline: none;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 0.4em;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.completePageInfoTitleRow {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 1.2rem;
+.completePageInfoEnlargeBtn:focus {
+  outline: none;
+  border-color: #0ea5e9;
 }
 
-.completePageInfoTitle {
+.completePageInfoEnlargeBtn:active {
+  transform: scale(0.97);
+  filter: brightness(0.96);
+  background: #155e75; /* 더 어두운 청록 */
+  color: #bae6fd;
+  border-color: #0ea5e9;
+  box-shadow: 0 1px 6px rgba(14, 165, 233, 0.18);
+}
+
+.completePageTitle {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
@@ -106,6 +120,17 @@
   cursor: pointer;
   border: none;
   transition: all 0.2s;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.completePageBtn:focus {
+  outline: none;
+}
+
+.completePageBtn:active {
+  transform: scale(0.97);
+  filter: brightness(0.93);
 }
 
 .completePageBtnRestart {
@@ -239,25 +264,24 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
   backdrop-filter: blur(6px);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-  transition: background 0.2s, color 0.2s, box-shadow 0.18s;
+  transition: background 0.2s, color 0.2s, box-shadow 0.18s, transform 0.13s,
+    filter 0.13s;
   text-align: center;
   min-width: 80px;
   display: block;
   cursor: pointer;
   outline: none;
   border-style: solid;
+  -webkit-tap-highlight-color: transparent; /* 추가 */
 }
 
-.completePageImageButton:hover,
 .completePageImageButton:focus {
-  background: rgba(37, 99, 235, 0.82);
-  color: #e0e7ff;
-  box-shadow: 0 6px 24px rgba(37, 99, 235, 0.18);
+  outline: none; /* 추가 */
 }
 
 .completePageImageButton:active {
-  background: rgba(30, 41, 59, 0.85);
-  color: #fff;
+  transform: scale(0.97);
+  filter: brightness(0.93);
 }
 
 .completePageUserImage {
@@ -307,6 +331,7 @@
   gap: 0.5em;
   font-size: 1.18rem;
   box-sizing: border-box;
+  position: relative;
 }
 
 .completePageInfoPlaceholder {

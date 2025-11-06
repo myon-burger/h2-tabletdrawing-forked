@@ -1,8 +1,18 @@
-// 서버 주소와 포트 변수로 관리
-// const SERVER_HOST = "192.168.0.65";
-const SERVER_HOST = "192.168.0.179";
-const SERVER_PORT = 8888;
-const SERVER_API_PATH = "/api/send-filename";
-const SERVER_URL = `http://${SERVER_HOST}:${SERVER_PORT}${SERVER_API_PATH}`;
+import { db } from "../firebase";
+import { doc, getDoc } from "firebase/firestore";
 
-export { SERVER_URL };
+// Firestore에서 서버 호스트와 포트만 가져오기
+export async function getServerConfig() {
+  const docRef = doc(db, "config", "server");
+  const docSnap = await getDoc(docRef);
+
+  if (docSnap.exists()) {
+    const data = docSnap.data();
+    return {
+      host: data.SERVER_HOST,
+      port: data.SERVER_PORT,
+    };
+  } else {
+    throw new Error("서버 설정 문서가 존재하지 않습니다.");
+  }
+}

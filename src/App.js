@@ -1,11 +1,13 @@
 // 1. React 및 외부 라이브러리
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import useQueueInfo from "./hooks/useQueueInfo";
 
 // 2. 프로젝트 내부 페이지 컴포넌트
 import MainPage from "./pages/MainPage";
 import DrawingPage from "./pages/DrawingPage";
 import CompletePage from "./pages/CompletePage";
+import { warningManager } from "./managers/WarningManager";
+import WarningModal from "./components/Modals/WarningModal";
+import useQueueInfo from "./hooks/useQueueInfo";
 
 // 3. 상수 정의
 import { TIMER_SECONDS } from "./data/constants";
@@ -20,6 +22,7 @@ const App = () => {
   const [, setRemainingTime] = useState(TIMER_SECONDS);
   const [submitImageUrl, setSubmitImageUrl] = useState(null);
   const [islandNo, setIslandNo] = useState(null);
+  const [warningMessage, setWarningMessage] = useState();
 
   // 대기열 정보
   const { queueCount, queueTime, refetch } = useQueueInfo();
@@ -77,6 +80,11 @@ const App = () => {
     };
   }, [currentPage, resetTimeout]);
 
+  useEffect(() => {
+    const unsubscribe = warningManager.subscribe(setWarningMessage);
+    return unsubscribe;
+  }, []);
+
   return (
     <div style={{ userSelect: "none" }}>
       {currentPage === "main" && (
@@ -101,6 +109,12 @@ const App = () => {
           setCurrentPage={setCurrentPage}
           imageUrl={submitImageUrl}
           islandNo={islandNo}
+        />
+      )}
+      {warningMessage && (
+        <WarningModal
+          message={warningMessage}
+          onClose={() => setWarningMessage(undefined)}
         />
       )}
     </div>

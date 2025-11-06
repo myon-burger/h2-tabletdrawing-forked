@@ -1,0 +1,95 @@
+.category-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.category-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px;
+  min-width: 340px;
+  min-height: 420px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-modal-label {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.category-modal-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 24px;
+  width: 100%;
+  flex: 1;
+  height: 260px;
+}
+
+.category-modal-button {
+  font-size: 22px;
+  padding: 20px 0;
+  border-radius: 14px;
+  border: 2px solid #222;
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+  font-weight: 700;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.13);
+  transition: background 0.18s, color 0.18s, border 0.18s, box-shadow 0.18s,
+    transform 0.12s;
+  outline: none;
+  letter-spacing: 1px;
+  width: 80%;
+  min-width: 240px;
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.category-modal-button.active {
+  transform: scale(0.97);
+  outline: none;
+}
+
+.category-modal-close {
+  margin-top: 8px;
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  font-size: 16px;
+  outline: none;
+}
+
+/* 모든 버튼에 outline: none 추가 */
+button,
+button:focus,
+button:active {
+  outline: none;
+}
+
+/* 모바일 터치 하이라이트 제거 */
+button,
+.category-modal-button,
+.category-modal-close {
+  -webkit-tap-highlight-color: transparent;
+}
