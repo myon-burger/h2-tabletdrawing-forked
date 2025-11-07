@@ -10,7 +10,7 @@ import WarningModal from "./components/Modals/WarningModal";
 import useQueueInfo from "./hooks/useQueueInfo";
 
 // 3. 상수 정의
-import { TIMER_SECONDS } from "./data/constants";
+import { fetchConstant } from "./utils/constants";
 
 /**
  * App 컴포넌트
@@ -19,13 +19,22 @@ import { TIMER_SECONDS } from "./data/constants";
 const App = () => {
   // 페이지 및 상태 관리
   const [currentPage, setCurrentPage] = useState("main");
-  const [, setRemainingTime] = useState(TIMER_SECONDS);
+  const [MAIN_SCREEN_TIMEOUT_SECONDS, setMainScreenTimeoutSeconds] =
+    useState(60); // 기본값
+  const [, setRemainingTime] = useState(MAIN_SCREEN_TIMEOUT_SECONDS);
   const [submitImageUrl, setSubmitImageUrl] = useState(null);
   const [islandNo, setIslandNo] = useState(null);
   const [warningMessage, setWarningMessage] = useState();
 
   // 대기열 정보
   const { queueCount, queueTime, refetch } = useQueueInfo();
+
+  // 상수 fetch
+  useEffect(() => {
+    fetchConstant("MAIN_SCREEN_TIMEOUT_SECONDS").then((v) => {
+      if (typeof v === "number") setMainScreenTimeoutSeconds(v);
+    });
+  }, []);
 
   // 메인 페이지 진입 시 대기열 정보 갱신
   const prevPageRef = useRef(currentPage);
@@ -40,11 +49,11 @@ const App = () => {
   const timeoutRef = useRef(null);
   const resetTimeout = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setRemainingTime(TIMER_SECONDS);
+    setRemainingTime(MAIN_SCREEN_TIMEOUT_SECONDS);
     timeoutRef.current = setTimeout(() => {
       setCurrentPage("main");
-    }, TIMER_SECONDS * 1000);
-  }, []);
+    }, MAIN_SCREEN_TIMEOUT_SECONDS * 1000);
+  }, [MAIN_SCREEN_TIMEOUT_SECONDS]);
 
   // 타이머 및 페이지 전환 관리
   useEffect(() => {

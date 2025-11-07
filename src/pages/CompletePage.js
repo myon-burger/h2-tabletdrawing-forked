@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { RotateCcw } from "lucide-react";
 import { FaHandPointer } from "react-icons/fa";
 import styles from "../styles/CompletePage.module.css";
@@ -6,7 +6,8 @@ import InfoModal from "../components/Modals/InfoModal";
 import ImageModal from "../components/Modals/ImageModal";
 import islandInfo from "../data/islandInfo";
 //import islandList from "../data/islandList.json";
-import { MAX_SUBMIT_COUNT } from "../data/constants";
+// import { MAX_SUBMIT_COUNT } from "../data/constants";
+import { fetchConstant } from "../utils/constants";
 import useQueueInfo from "../hooks/useQueueInfo";
 
 const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
@@ -18,11 +19,18 @@ const CompletePage = ({ setCurrentPage, imageUrl, islandNo }) => {
     label: null,
   });
   const [exceedModal, setExceedModal] = useState(false);
+  const [maxSubmitCount, setMaxSubmitCount] = useState(null);
   const { queueCount } = useQueueInfo();
+
+  useEffect(() => {
+    fetchConstant("MAX_SUBMIT_COUNT").then((value) => {
+      setMaxSubmitCount(value ?? 5); // 기본값 5
+    });
+  }, []);
 
   const handleStartOver = () => {
     // setExceedModal(true);
-    if (queueCount >= MAX_SUBMIT_COUNT) {
+    if (maxSubmitCount !== null && queueCount >= maxSubmitCount) {
       setExceedModal(true);
     } else {
       setCurrentPage("drawing");

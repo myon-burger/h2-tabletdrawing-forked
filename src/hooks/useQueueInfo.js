@@ -1,41 +1,66 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { storage } from "../firebase";
 import { listAll, ref } from "firebase/storage";
-import { WAIT_PER_ITEM, REFRESH_INTERVAL } from "../data/constants";
+import { fetchConstants } from "../utils/constants";
 
 export default function useQueueInfo() {
   const [queueCount, setQueueCount] = useState(0);
   const [queueTime, setQueueTime] = useState(0);
+  const [waitPerItem, setWaitPerItem] = useState(90);
+  const [refreshInterval, setRefreshInterval] = useState(20);
 
-  // fetchQueue를 외부에서 쓸 수 있도록 선언부를 useEffect 밖으로 이동
-  // queueCount만 갱신, queueTime은 최초 1회만 세팅
-  const fetchQueue = async (setTime = false) => {
-    try {
-      const drawingsRef = ref(storage, "drawings");
-      let count = 0;
+  // Firebase에서 상수값 가져오기
+  useEffect(() => {
+    const loadConstants = async () => {
       try {
-        const res = await listAll(drawingsRef);
-        count = res.items.length;
+        const constants = await fetchConstants([
+          "WAIT_PER_ITEM",
+          "QUEUE_REFRESH_INTERVAL",
+        ]);
+        if (constants.WAIT_PER_ITEM !== undefined) {
+          setWaitPerItem(constants.WAIT_PER_ITEM);
+        }
+        if (constants.REFRESH_INTERVAL !== undefined) {
+          setRefreshInterval(constants.REFRESH_INTERVAL);
+        }
       } catch (err) {
-        console.error("[useQueueInfo] Error in listAll:", err);
+        console.error("[useQueueInfo] Error loading constants:", err);
       }
-      setQueueCount(count);
-      if (setTime) setQueueTime(count * WAIT_PER_ITEM);
-    } catch (err) {
-      console.error("[useQueueInfo] Error fetching drawings count:", err);
-      setQueueCount(0);
-      if (setTime) setQueueTime(0);
-    }
-  };
+    };
+    loadConstants();
+  }, []);
+
+  const fetchQueue = useCallback(
+    async (setTime = false) => {
+      try {
+        const drawingsRef = ref(storage, "drawings");
+        let count = 0;
+        try {
+          const res = await listAll(drawingsRef);
+          count = res.items.length;
+        } catch (err) {
+          console.error("[useQueueInfo] Error in listAll:", err);
+        }
+        setQueueCount(count);
+        if (setTime) setQueueTime(count * waitPerItem);
+      } catch (err) {
+        console.error("[useQueueInfo] Error fetching drawings count:", err);
+        setQueueCount(0);
+        if (setTime) setQueueTime(0);
+      }
+    },
+    [waitPerItem]
+  );
 
   useEffect(() => {
     let timer;
-    fetchQueue(true); // 최초 1회만 queueTime 세팅
-    timer = setInterval(() => fetchQueue(false), REFRESH_INTERVAL * 1000);
-    return () => clearInterval(timer);
-  }, []);
+    fetchQueue(true);
+    timer = setInterval(() => fetchQueue(false), refreshInterval * 1000);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [refreshInterval, fetchQueue]);
 
-  // 대기시간 1초씩 감소
   useEffect(() => {
     if (queueTime > 0) {
       const timer = setInterval(() => {
@@ -45,7 +70,6 @@ export default function useQueueInfo() {
     }
   }, [queueTime]);
 
-  // refetch는 queueTime도 새로 세팅
-  const refetch = () => fetchQueue(true);
+  const refetch = useCallback(() => fetchQueue(true), [fetchQueue]);
   return { queueCount, queueTime, refetch };
 }

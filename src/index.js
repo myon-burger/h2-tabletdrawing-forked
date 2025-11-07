@@ -6,6 +6,19 @@ import reportWebVitals from "./reportWebVitals";
 import { auth } from "./firebase";
 import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
 
+// Tldraw 번역 경고 억제
+const originalWarn = console.warn;
+console.warn = (...args) => {
+  const message = args[0];
+  if (
+    typeof message === "string" &&
+    message.includes("missing messages for keys")
+  ) {
+    return; // 번역 경고 무시
+  }
+  originalWarn.apply(console, args);
+};
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 // 익명 로그인 로직

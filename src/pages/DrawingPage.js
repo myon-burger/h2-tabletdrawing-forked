@@ -1,7 +1,7 @@
 // ============================================================================
 // External Dependencies
 // ============================================================================
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Tldraw, useEditor, track } from "@tldraw/tldraw";
 import { Home, HelpCircle } from "lucide-react";
 import "tldraw/tldraw.css";
@@ -12,37 +12,23 @@ import "tldraw/tldraw.css";
 import QueueInfo from "../components/QueueInfo";
 import GuideModal from "../components/Modals/GuideModal";
 import ProcessingModal from "../components/Modals/ProcessingModal";
-// import WarningModal from "../components/Modals/WarningModal";
 import CategoryModal from "../components/Modals/CategoryModal";
 import NoticeModal from "../components/Modals/NoticeModal";
 
 // ============================================================================
 // Utilities & Constants
 // ============================================================================
-import { handleSubmit, validateDrawing } from "../utils/drawingUtils";
-import { SQUARE_SIZE } from "../data/constants";
+import {
+  processDrawingSubmission,
+  validateAndPrepareDrawing,
+} from "../utils/drawingUtils";
 import styles from "../styles/DrawingPage.module.css";
 import { warningManager } from "../managers/WarningManager";
+import { fetchConstant } from "../utils/constants";
 
 // ============================================================================
-// Camera Configuration
+// Tldraw Configuration
 // ============================================================================
-const CAMERA_CONFIG = {
-  constraints: {
-    bounds: { x: 0, y: 0, w: SQUARE_SIZE, h: SQUARE_SIZE },
-    behavior: { x: "inside", y: "inside" },
-    padding: { x: 70, y: 70 },
-    origin: { x: 0.5, y: 0.5 },
-    initialZoom: "fit-max",
-    baseZoom: "fit-max",
-  },
-  isLocked: false,
-  wheelBehavior: "pan",
-  panSpeed: 1,
-  zoomSpeed: 1,
-  zoomSteps: [0.7, 1, 3],
-};
-
 const ALLOWED_TOOLS = ["draw", "eraser", "select", "hand"];
 
 // ============================================================================
@@ -60,34 +46,57 @@ const DrawingPage = ({
   const [processingOpen, setProcessingOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
-  const [drawingData, setDrawingData] = useState(undefined);
+  const [preparedDrawing, setPreparedDrawing] = useState(null);
+  const [squareSize, setSquareSize] = useState(null);
+  const [cameraConfig, setCameraConfig] = useState(null);
 
   // Notice Modal States
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [noticeType, setNoticeType] = useState("");
   const [noticeConfirm, setNoticeConfirm] = useState(() => {});
 
+  useEffect(() => {
+    fetchConstant("SQUARE_SIZE").then((size) => {
+      setSquareSize(size);
+      setCameraConfig({
+        constraints: {
+          bounds: { x: 0, y: 0, w: size, h: size },
+          behavior: { x: "inside", y: "inside" },
+          padding: { x: 70, y: 70 },
+          origin: { x: 0.5, y: 0.5 },
+          initialZoom: "fit-max",
+          baseZoom: "fit-max",
+        },
+        isLocked: false,
+        wheelBehavior: "pan",
+        panSpeed: 1,
+        zoomSpeed: 1,
+        zoomSteps: [0.7, 1, 3],
+      });
+    });
+  }, []);
+
   // --------------------------------------------------------------------------
   // Event Handlers
   // --------------------------------------------------------------------------
-  const onSubmit = async (selectedCategory) => {
-    if (!editorInstance || !drawingData) {
-      console.warn("[onSubmit] Missing required data:", {
-        hasEditor: !!editorInstance,
-        hasDrawing: !!drawingData,
-      });
+
+  /**
+   * [실행순서 4-3] 카테고리 선택 완료 후 서버 제출 처리
+   */
+  const handleCategorySelected = async (selectedCategory) => {
+    if (!preparedDrawing) {
+      console.warn("[handleCategorySelected] No prepared drawing data");
       return;
     }
 
     try {
-      await handleSubmit(
-        drawingData,
+      await processDrawingSubmission(
+        preparedDrawing,
+        selectedCategory,
         setProcessingOpen,
         setSubmitImageUrl,
         setIslandNo,
-        selectedCategory,
-        setCurrentPage,
-        editorInstance
+        setCurrentPage
       );
     } catch (error) {
       if (error.status === 400) {
@@ -108,6 +117,9 @@ const DrawingPage = ({
       createdAt: Date.now(),
     });
     editor.setCamera(editor.getCamera(), { reset: true });
+
+    // 언어를 영어로 설정하여 번역 경고 방지
+    editor.user.updateUserPreferences({ locale: "en" });
   };
 
   const configureTools = (_editor, tools) => {
@@ -130,12 +142,13 @@ const DrawingPage = ({
     QuickActions: null,
     OnTheCanvas: BoundsDisplay,
     SharePanel: () => (
-      <CanvasActionButton
+      <CanvasActionButtons
         setCategoryOpen={setCategoryOpen}
-        setDrawingData={setDrawingData}
+        setPreparedDrawing={setPreparedDrawing}
         setNoticeOpen={setNoticeOpen}
         setNoticeType={setNoticeType}
         setNoticeConfirm={setNoticeConfirm}
+        squareSize={squareSize}
       />
     ),
   };
@@ -156,7 +169,7 @@ const DrawingPage = ({
       <CategoryModal
         open={categoryOpen}
         setCategoryOpen={setCategoryOpen}
-        onSubmit={onSubmit}
+        onSubmit={handleCategorySelected}
         setNoticeOpen={setNoticeOpen}
         setNoticeType={setNoticeType}
         setNoticeConfirm={setNoticeConfirm}
@@ -192,12 +205,14 @@ const DrawingPage = ({
 
       {/* Canvas Area */}
       <div className={styles.canvasArea}>
-        <Tldraw
-          cameraOptions={CAMERA_CONFIG}
-          onMount={handleEditorMount}
-          overrides={{ tools: configureTools }}
-          components={components}
-        />
+        {cameraConfig && (
+          <Tldraw
+            cameraOptions={cameraConfig}
+            onMount={handleEditorMount}
+            overrides={{ tools: configureTools }}
+            components={components}
+          />
+        )}
       </div>
     </div>
   );
@@ -212,17 +227,21 @@ export default DrawingPage;
 /**
  * Canvas action buttons for submit and reset
  */
-function CanvasActionButton({
+function CanvasActionButtons({
   setCategoryOpen,
-  setDrawingData,
+  setPreparedDrawing,
   setNoticeOpen,
   setNoticeType,
   setNoticeConfirm,
+  squareSize,
 }) {
   const editor = useEditor();
   const [isPending, setIsPending] = useState(false);
 
-  const handleNewDrawing = () => {
+  /**
+   * [실행순서 3-1] "새로 그리기" 버튼 클릭
+   */
+  const handleResetCanvas = () => {
     setNoticeType("deleteConfirm");
     setNoticeOpen(true);
     setNoticeConfirm(() => (editorInstance) => {
@@ -231,18 +250,29 @@ function CanvasActionButton({
     });
   };
 
-  const handleSubmitClick = async () => {
+  /**
+   * [실행순서 3-2] "제출하기" 버튼 클릭 → 검증 및 카테고리 선택 모달 열기
+   */
+  const handlePrepareSubmit = async () => {
+    if (!squareSize) {
+      warningManager.show(
+        "캔버스 크기를 불러오는 중입니다. 잠시 후 다시 시도해주세요."
+      );
+      return;
+    }
+
     setIsPending(true);
 
     try {
-      const validatedData = await validateDrawing(editor);
-      setDrawingData?.(validatedData);
-      setCategoryOpen?.(true);
+      // 검증 + 데이터 준비를 한 번에 처리
+      const preparedData = await validateAndPrepareDrawing(editor, squareSize);
+      setPreparedDrawing(preparedData);
+      setCategoryOpen(true);
     } catch (error) {
       warningManager.show(error.message);
+    } finally {
+      setIsPending(false);
     }
-
-    setIsPending(false);
   };
 
   const handleMouseInteraction = (e, scale) => {
@@ -251,12 +281,12 @@ function CanvasActionButton({
 
   return (
     <div className={styles.buttonGroup}>
-      <button className={styles.newDrawButton} onClick={handleNewDrawing}>
+      <button className={styles.newDrawButton} onClick={handleResetCanvas}>
         새로 그리기
       </button>
       <button
         className={styles.submitButton}
-        onClick={handleSubmitClick}
+        onClick={handlePrepareSubmit}
         disabled={isPending}
         onMouseDown={(e) => handleMouseInteraction(e, 0.97)}
         onMouseUp={(e) => handleMouseInteraction(e, 1)}

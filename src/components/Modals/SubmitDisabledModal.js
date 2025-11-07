@@ -1,9 +1,13 @@
 import React from "react";
 import styles from "../../styles/DrawingPage.module.css";
 import QueueInfo from "../QueueInfo";
-import { MAX_SUBMIT_COUNT } from "../../data/constants";
 
-const SubmitDisabledModal = ({ onClose, queueCount, queueTime }) => (
+const SubmitDisabledModal = ({
+  onClose,
+  queueCount,
+  queueTime,
+  maxSubmitCount,
+}) => (
   <div className={styles.guideOverlay} onClick={onClose}>
     <div
       className={styles.guideBox}
@@ -39,7 +43,7 @@ const SubmitDisabledModal = ({ onClose, queueCount, queueTime }) => (
       >
         너무 많은 작품이 재생되고 있어요!
         <br />
-        대기열이 <strong>{MAX_SUBMIT_COUNT}</strong>개 이하일 때만 시작할 수
+        대기열이 <strong>{maxSubmitCount}</strong>개 이하일 때만 시작할 수
         있습니다.
       </p>
       <QueueInfo queueCount={queueCount} queueTime={queueTime} />

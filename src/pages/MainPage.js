@@ -9,30 +9,30 @@ import SubmitDisabledModal from "../components/Modals/SubmitDisabledModal";
 import GuideModal from "../components/Modals/GuideModal";
 import QueueInfo from "../components/QueueInfo";
 import AdminModal from "../components/Modals/AdminModal";
-import { MAX_SUBMIT_COUNT } from "../data/constants";
+
+import { fetchConstant } from "../utils/constants";
 
 // 4. 스타일 및 리소스
 import styles from "../styles/MainPage.module.css";
 
-const MainPage = ({
-  setCurrentPage,
-  // showGuide,
-  // setShowGuide,
-  queueCount,
-  queueTime,
-}) => {
+const MainPage = ({ setCurrentPage, queueCount, queueTime }) => {
   const [showSubmitDisable, setshowSubmitDisable] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [adminTapCount, setAdminTapCount] = useState(0);
   const [showAdmin, setShowAdmin] = useState(false);
-  const tapTimeout = useRef(null);
+  const [maxSubmitCount, setMaxSubmitCount] = useState(null);
 
+  const tapTimeout = useRef(null);
   const videoRef = useRef(null);
   // 페이지가 로딩될 때 비디오를 미리 load
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.load();
     }
+  }, []);
+
+  useEffect(() => {
+    fetchConstant("MAX_SUBMIT_COUNT").then(setMaxSubmitCount);
   }, []);
 
   // 가이드 오버레이 닫기
@@ -44,7 +44,7 @@ const MainPage = ({
   };
 
   const handleStartClick = () => {
-    if (queueCount >= MAX_SUBMIT_COUNT) {
+    if (maxSubmitCount !== null && queueCount >= maxSubmitCount) {
       setshowSubmitDisable(true);
     } else {
       setShowGuide(true);
@@ -109,6 +109,7 @@ const MainPage = ({
           onClose={() => setshowSubmitDisable(false)}
           queueCount={queueCount}
           queueTime={queueTime}
+          maxSubmitCount={maxSubmitCount}
         />
       )}
       {showAdmin && <AdminModal onClose={() => setShowAdmin(false)} />}
