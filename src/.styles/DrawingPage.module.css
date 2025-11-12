@@ -1,0 +1,178 @@
+/* ============================================================================
+   Layout & Container
+   ============================================================================ */
+.drawingPage {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvasArea {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.menuBar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.menuTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.titleText {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1e293b;
+  flex: 1;
+}
+
+.guidePanel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ============================================================================
+   Canvas Bounds
+   ============================================================================ */
+.boundsDisplay {
+  position: absolute;
+  border: 2px dashed #5ba5ff;
+  background: #fff;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   Action Buttons
+   ============================================================================ */
+.buttonGroup {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.submitButton {
+  pointer-events: all;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  padding: 20px 24px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #7f7fd5 0%, #86a8e7 100%);
+  color: #fff;
+  border: none;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+  cursor: pointer;
+  font-family: "Noto Sans KR", "Segoe UI", Arial, sans-serif;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.submitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.submitButton:not(:disabled):active {
+  transform: scale(0.97);
+  background: linear-gradient(90deg, #6d6dc5 0%, #6fa0e7 100%);
+}
+
+.newDrawButton {
+  pointer-events: all;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  padding: 20px 24px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #f3f4f6 0%, #e0e7ff 100%);
+  color: #1a67f7;
+  border: 1px solid #dbeafe;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+  cursor: pointer;
+  font-family: "Noto Sans KR", "Segoe UI", Arial, sans-serif;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.newDrawButton:active {
+  transform: scale(0.97);
+  background: linear-gradient(90deg, #e5e7eb 0%, #c7d2fe 100%);
+}
+
+/* ============================================================================
+   Header Buttons (Home & Guide)
+   ============================================================================ */
+.homeButton,
+.guideGuideButton {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: linear-gradient(90deg, #e0e7ff 0%, #f3f4f6 100%);
+  border: none;
+  border-radius: 0.7rem;
+  box-shadow: 0 2px 8px rgba(79, 140, 255, 0.08);
+  cursor: pointer;
+  padding: 0.7rem;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.13s, filter 0.13s;
+  white-space: nowrap;
+  min-height: 2.8rem;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.homeButton {
+  margin-right: 0.5rem;
+}
+
+.homeButton:active,
+.guideGuideButton:active {
+  transform: scale(0.97);
+  filter: brightness(0.93);
+}
+
+.homeIconOnly,
+.guideIconOnly {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #4f8cff;
+}
+
+.guideIconOnly {
+  margin-left: 0.2rem;
+}
+
+.homeLabel {
+  font-size: 1rem;
+  color: #22223b;
+}
+
+.guideLabel {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: #22223b;
+  letter-spacing: 0.02em;
+  margin-right: 0.2rem;
+}

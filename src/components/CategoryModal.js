@@ -1,5 +1,6 @@
 import React from "react";
-import "../../styles/CategoryModal.css";
+import "../.styles/CategoryModal.css";
+import { noticeManager } from "../utils/NoticeManager";
 
 const categories = [
   { label: "예술", value: "art" },
@@ -8,14 +9,7 @@ const categories = [
   { label: "문화유산", value: "heritage" },
 ];
 
-export default function CategoryModal({
-  open,
-  setCategoryOpen,
-  onSubmit,
-  setNoticeOpen,
-  setNoticeType,
-  setNoticeConfirm,
-}) {
+export default function CategoryModal({ open, setCategoryOpen, onSubmit }) {
   const [activeIdx, setActiveIdx] = React.useState(-1);
 
   if (!open) return null;
@@ -44,13 +38,10 @@ export default function CategoryModal({
               onTouchEnd={() => setActiveIdx(-1)}
               onBlur={() => setActiveIdx(-1)}
               onClick={() => {
-                if (setNoticeType) setNoticeType("submitCheck");
-                if (setNoticeOpen) setNoticeOpen(true);
-                if (setNoticeConfirm)
-                  setNoticeConfirm(() => () => {
-                    if (onSubmit) onSubmit(cat.value);
-                    setCategoryOpen && setCategoryOpen(false);
-                  });
+                noticeManager.showInfo("제출하시겠습니까?", () => {
+                  if (onSubmit) onSubmit(cat.value);
+                  setCategoryOpen && setCategoryOpen(false);
+                });
               }}
             >
               {cat.label}

@@ -1,0 +1,160 @@
+/* =====================
+   Background & Content Layer
+   ===================== */
+.backgroundLayer {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #34d399, #3b82f6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.contentLayer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem;
+}
+
+/* =====================
+   Header Section
+   ===================== */
+.headerSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.icon {
+  font-size: 7rem;
+}
+
+.title {
+  font-size: 3rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+/* =====================
+   Info Section
+   ===================== */
+.infoSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.message {
+  font-size: 1.5rem;
+  opacity: 0.92;
+  margin: 0;
+}
+
+.islandName {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.islandDescription {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  opacity: 0.9;
+  max-width: 600px;
+}
+
+/* =====================
+   Image Section
+   ===================== */
+.imageSection {
+  display: flex;
+  flex-direction: row;
+  gap: 2.7rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.imageBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.imageLabel {
+  background: rgba(30, 41, 59, 0.65);
+  color: #fff;
+  font-size: 1.08rem;
+  font-weight: 700;
+  padding: 0.38em 1.3em;
+  border-radius: 1.3em;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  text-align: center;
+  min-width: 80px;
+}
+
+.imageContainer {
+  width: 240px;
+  height: 240px;
+  border-radius: 1.2rem;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.13);
+  cursor: pointer;
+}
+
+.imageContainer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =====================
+   Button Section
+   ===================== */
+.buttonSection {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 1.2rem 2.7rem;
+  border-radius: 9999px;
+  font-size: 1.45rem;
+  font-weight: bold;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  outline: none;
+  background: white;
+  color: #34d399;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:focus {
+  outline: none;
+}
+
+.btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.93);
+}
+
+.btn:hover {
+  background: #e0f7ef;
+}

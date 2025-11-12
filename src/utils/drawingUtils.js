@@ -26,7 +26,7 @@ export async function validateAndPrepareDrawing(editor, squareSize) {
 
   // [디버그] bounds 시각화 (테스트 모드에서만)
   if (isTest) {
-    visualizeBounds(editor, box, squareSize);
+    // visualizeBounds(editor, box, squareSize);
     // 디버그 shape 제외하고 실제 shape만 선택
     await new Promise((resolve) => setTimeout(resolve, 100));
   }

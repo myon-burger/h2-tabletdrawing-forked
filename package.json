@@ -5,6 +5,7 @@
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
+    "@reduxjs/toolkit": "^2.10.1",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.8.0",
     "@testing-library/react": "^16.3.0",
@@ -18,14 +19,16 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-icons": "^5.5.0",
+    "react-redux": "^9.2.0",
     "react-router-dom": "^7.8.2",
     "react-scripts": "5.0.1",
+    "redux": "^5.0.1",
     "tldraw": "^3.15.4",
     "typescript": "^5.9.2",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "start": "pnpm exec react-scripts start",
+    "start": "pnpm exec react-scripts start --host 0.0.0.0",
     "build": "pnpm exec react-scripts build && pnpm exec cap sync",
     "test": "set REACT_APP_IS_TEST=true && pnpm exec react-scripts start",
     "eject": "pnpm exec react-scripts eject",

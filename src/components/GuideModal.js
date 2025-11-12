@@ -1,5 +1,5 @@
 import React from "react";
-import guideContent from "../../data/guideContent";
+import guideContent from "../.data/guideContent";
 
 // 가이드 콘텐츠 직접 정의
 // const guideContent = [
