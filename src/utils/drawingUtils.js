@@ -162,7 +162,6 @@ function convertShapesToServerFormat(allShapes, box, squareSize) {
  * [실행순서 4-3] 그림 제출 처리 (서버 전송 및 페이지 전환)
  * @param {Object} preparedData - {blob, shapesData, imageDataUrl, canvasWidth, canvasHeight}
  * @param {string} category - 선택된 카테고리
- * @param {Function} setProcessingOpen - 처리중 모달 제어
  * @param {Function} setSubmitImageUrl - 미리보기 이미지 URL 설정
  * @param {Function} setIslandNo - 섬 번호 설정
  * @param {Function} setCurrentPage - 페이지 전환 함수
@@ -170,14 +169,12 @@ function convertShapesToServerFormat(allShapes, box, squareSize) {
 export async function processDrawingSubmission(
   { blob, shapesData, imageDataUrl, canvasWidth, canvasHeight },
   category,
-  setProcessingOpen,
   setSubmitImageUrl,
   setIslandNo,
   setCurrentPage
 ) {
   try {
     // [4-3-1] 처리 중 UI 표시 및 미리보기 설정
-    setProcessingOpen(true);
     setSubmitImageUrl(imageDataUrl);
 
     // [4-3-2] 파일명 생성
@@ -192,7 +189,7 @@ export async function processDrawingSubmission(
       URL.revokeObjectURL(link.href);
 
       setIslandNo(Math.floor(Math.random() * 365));
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 20000000));
     } else {
       // [4-3-3-프로덕션] 프로덕션 모드: 서버 통신
       await sendDataToServer(
@@ -209,7 +206,6 @@ export async function processDrawingSubmission(
     // [4-3-4] 완료 페이지로 전환
     setCurrentPage("complete");
   } catch (err) {
-    setProcessingOpen(false);
     throw err;
   }
 }

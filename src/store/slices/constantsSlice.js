@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { fetchAllConstants } from "../../utils/constants";
+import { fetchAllConstants } from "../../utils/constantsLoader";
 
 // 비동기 thunk: Firebase에서 모든 상수 가져오기
 export const loadConstants = createAsyncThunk(

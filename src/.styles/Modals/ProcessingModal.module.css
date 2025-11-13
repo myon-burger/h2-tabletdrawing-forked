@@ -1,0 +1,62 @@
+.modalBox {
+  border-radius: 24px;
+  padding: 3rem;
+  min-width: 800px;
+}
+
+.labelSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.queueInfo {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #6366f1;
+  margin: 0;
+}
+
+.imageSection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+}
+
+.imageBox {
+  width: 200px;
+  height: 200px;
+  border-radius: 20px;
+  background: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.loaderBox {
+  width: 300px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.resultBox {
+  width: 200px;
+  height: 200px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconSvg {
+  width: 80px;
+  height: 80px;
+  fill: white;
+}

@@ -18,15 +18,21 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 2rem;
-  background: #fff;
+  background: linear-gradient(
+    90deg,
+    rgb(230, 236, 248) 0%,
+    rgb(177, 202, 252) 100%
+  );
   border-bottom: 1px solid #eee;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  height: 10%;
   width: 100%;
   box-sizing: border-box;
 }
 
 .menuTitle {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
@@ -34,16 +40,41 @@
 
 .titleText {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #1e293b;
-  flex: 1;
+  font-size: 2rem;
+  font-weight: 750;
+  color: black;
+  line-height: 1; /* 추가: 텍스트가 더 중앙에 오도록 */
+  display: flex;
+  align-items: center; /* flex로 감싸면 더 정확하게 중앙 정렬 */
 }
 
 .guidePanel {
+  position: absolute;
+  margin-left: 2%;
+  left: 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+}
+
+.submitButton {
+  pointer-events: all;
+  border-radius: 12px;
+  padding: 12px 32px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: #2a85ff;
+  color: #fff;
+  border: 1px solid #2a85ff;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  position: absolute;
+  margin-right: 2%;
+  right: 0;
+  display: flex;
+  align-items: center;
 }
 
 /* ============================================================================
@@ -59,120 +90,71 @@
 /* ============================================================================
    Action Buttons
    ============================================================================ */
-.buttonGroup {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  z-index: 10;
-  white-space: nowrap;
-}
-
-.submitButton {
-  pointer-events: all;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-  border-radius: 8px;
-  padding: 20px 24px;
-  font-size: 1.4rem;
-  font-weight: 700;
-  background: linear-gradient(90deg, #7f7fd5 0%, #86a8e7 100%);
-  color: #fff;
-  border: none;
-  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
-  cursor: pointer;
-  font-family: "Noto Sans KR", "Segoe UI", Arial, sans-serif;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.submitButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.submitButton:not(:disabled):active {
-  transform: scale(0.97);
-  background: linear-gradient(90deg, #6d6dc5 0%, #6fa0e7 100%);
-}
 
 .newDrawButton {
   pointer-events: all;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-  border-radius: 8px;
-  padding: 20px 24px;
-  font-size: 1.4rem;
-  font-weight: 700;
-  background: linear-gradient(90deg, #f3f4f6 0%, #e0e7ff 100%);
-  color: #1a67f7;
-  border: 1px solid #dbeafe;
+  border-radius: 11px;
+  padding: 9px;
+  padding-top: 11px;
+  box-shadow: 0px 0px 2px hsl(0, 0%, 0%, 16%), 0px 2px 3px hsl(0, 0%, 0%, 24%),
+    0px 2px 6px hsl(0, 0%, 0%, 0.1), inset 0px 0px 0px 1px hsl(0, 0%, 100%);
+  background: white;
+  border: none;
   transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
   cursor: pointer;
-  font-family: "Noto Sans KR", "Segoe UI", Arial, sans-serif;
   outline: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-.newDrawButton:active {
-  transform: scale(0.97);
-  background: linear-gradient(90deg, #e5e7eb 0%, #c7d2fe 100%);
+  position: absolute;
+  left: 53.8vw;
+  bottom: 0.5rem;
 }
 
 /* ============================================================================
    Header Buttons (Home & Guide)
    ============================================================================ */
 .homeButton,
-.guideGuideButton {
+.guideButton {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  background: linear-gradient(90deg, #e0e7ff 0%, #f3f4f6 100%);
-  border: none;
-  border-radius: 0.7rem;
-  box-shadow: 0 2px 8px rgba(79, 140, 255, 0.08);
+  gap: 0.4rem;
+  background: transparent;
+  border: 2px solid rgb(177, 202, 252);
+  border-radius: 0.6rem;
+  box-shadow: none;
   cursor: pointer;
-  padding: 0.7rem;
+  padding: 0.4rem 0.6rem;
   font-weight: 600;
   font-size: 1rem;
-  transition: background 0.2s, box-shadow 0.2s, transform 0.13s, filter 0.13s;
+  color: #2563eb;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.13s, filter 0.13s,
+    color 0.2s, border 0.2s;
   white-space: nowrap;
-  min-height: 2.8rem;
   outline: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-.homeButton {
-  margin-right: 0.5rem;
-}
-
-.homeButton:active,
-.guideGuideButton:active {
-  transform: scale(0.97);
-  filter: brightness(0.93);
 }
 
 .homeIconOnly,
 .guideIconOnly {
   width: 1.5rem;
   height: 1.5rem;
-  color: #4f8cff;
+  align-items: center;
 }
 
-.guideIconOnly {
-  margin-left: 0.2rem;
-}
-
-.homeLabel {
-  font-size: 1rem;
-  color: #22223b;
-}
-
+.homeLabel,
 .guideLabel {
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: #22223b;
-  letter-spacing: 0.02em;
-  margin-right: 0.2rem;
+  font-size: 1rem;
+  color: rgb(39, 131, 255);
+}
+
+.newDrawButton:active,
+.submitButton:active,
+.homeButton:active,
+.guideButton:active {
+  transform: scale(0.97);
+  filter: brightness(0.93);
+}
+
+/* tldraw */
+.tl-watermark_SEE-LICENSE {
+  display: none !important;
 }

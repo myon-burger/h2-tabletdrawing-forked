@@ -1,157 +1,72 @@
 import React from "react";
+import commonStyles from "../.styles/Modals/_CommonModal.module.css";
+import styles from "../.styles/Modals/ProcessingModal.module.css";
 
-// 네모 네모 네모 삼각형 로딩 애니메이션
-const BoxTriangleLoader = () => (
-  <svg width="240" height="80" viewBox="0 0 240 80">
-    {/* 첫번째 네모 */}
-    <rect x="10" y="25" width="50" height="30" rx="10" fill="#e0e7ff">
-      <animate
-        attributeName="fill"
-        values="#6366f1;#e0e7ff;#e0e7ff;#e0e7ff;#6366f1"
-        keyTimes="0;0.2;0.4;0.8;1"
-        dur="1.6s"
-        repeatCount="indefinite"
-      />
-    </rect>
-    {/* 두번째 네모 */}
-    <rect x="70" y="25" width="50" height="30" rx="10" fill="#e0e7ff">
-      <animate
-        attributeName="fill"
-        values="#e0e7ff;#6366f1;#e0e7ff;#e0e7ff;#e0e7ff"
-        keyTimes="0;0.2;0.4;0.8;1"
-        dur="1.6s"
-        repeatCount="indefinite"
-      />
-    </rect>
-    {/* 세번째 네모 */}
-    <rect x="130" y="25" width="50" height="30" rx="10" fill="#e0e7ff">
-      <animate
-        attributeName="fill"
-        values="#e0e7ff;#e0e7ff;#6366f1;#e0e7ff;#e0e7ff"
-        keyTimes="0;0.2;0.4;0.8;1"
-        dur="1.6s"
-        repeatCount="indefinite"
-      />
-    </rect>
-    {/* 네번째 네모 */}
-    <rect x="190" y="25" width="50" height="30" rx="10" fill="#e0e7ff">
-      <animate
-        attributeName="fill"
-        values="#e0e7ff;#e0e7ff;#e0e7ff;#6366f1;#e0e7ff"
-        keyTimes="0;0.2;0.4;0.8;1"
-        dur="1.6s"
-        repeatCount="indefinite"
-      />
-    </rect>
-    {/* 오른쪽이 뾰족한 삼각형, 무게중심 중앙
-    <polygon points="190,15 190,65 230,40" fill="#e0e7ff">
-      <animate
-        attributeName="fill"
-        values="#e0e7ff;#e0e7ff;#e0e7ff;#6366f1;#e0e7ff"
-        keyTimes="0;0.2;0.4;0.8;1"
-        dur="1.6s"
-        repeatCount="indefinite"
-      />
-    </polygon> */}
+// 좌에서 우로 이동하는 점들 로딩 애니메이션
+const HorizontalDotsLoader = () => (
+  <svg width="200" height="40" viewBox="0 0 200 40">
+    {[0, 1, 2, 3, 4].map((i) => {
+      const cx = 30 + i * 35;
+      const colors = ["#d1d5db", "#9ca3af", "#6b7280", "#60a5fa", "#3b82f6"];
+
+      return (
+        <circle key={i} cx={cx} cy="20" r="8" fill={colors[i]}>
+          <animate
+            attributeName="opacity"
+            values="0;1;1;0"
+            dur="2s"
+            begin={`${i * 0.15}s`}
+            repeatCount="indefinite"
+          />
+        </circle>
+      );
+    })}
   </svg>
 );
 
-const ProcessingModal = ({ open, message, imageUrl }) => {
-  if (!open) return null;
+const ProcessingModal = ({ imageUrl, queueCount }) => {
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.4)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 1000,
-      }}
-    >
-      <div
-        style={{
-          background: "white",
-          borderRadius: 32,
-          padding: "4.5rem 4rem 4rem 4rem",
-          minWidth: 750,
-          textAlign: "center",
-          boxShadow: "0 12px 64px rgba(0,0,0,0.20)",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 50,
-            marginBottom: 48,
-          }}
-        >
-          {/* 왼쪽: 유저 그림 */}
-          <div
-            style={{
-              width: 240,
-              height: 240,
-              border: "4px solid #e0e7ff",
-              borderRadius: 28,
-              overflow: "hidden",
-              background: "#f3f4f6",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
+    <div className={commonStyles.modalOverlay}>
+      <div className={`${commonStyles.modalBox} ${styles.modalBox}`}>
+        {/* 상단: 라벨 영역 */}
+        <div className={styles.labelSection}>
+          <h2 className={styles.title}>{"미디어아트 생성 중"}</h2>
+          {queueCount > 0 ? (
+            <p className={styles.queueInfo}>
+              내가 그린 그림이 {queueCount}번째로 대기중!
+            </p>
+          ) : (
+            <p className={styles.desc}>잠시만 기다려주세요...</p>
+          )}
+        </div>
+
+        {/* 하단: 이미지 생성 표시 영역 */}
+        <div className={styles.imageSection}>
+          {/* 왼쪽: 회색 라운딩 박스에 유저 그림 */}
+          <div className={styles.imageBox}>
             {imageUrl ? (
               <img
                 src={imageUrl}
                 alt="user drawing"
-                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
             ) : (
-              <span style={{ color: "#a1a1aa", fontSize: 32 }}>No Image</span>
+              <span>📝</span>
             )}
           </div>
-          {/* 가운데: 네모 네모 네모 삼각형 애니메이션 */}
-          <div
-            style={{
-              width: 220,
-              height: 180,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <BoxTriangleLoader />
+
+          {/* 가운데: 좌에서 우로 이동하는 점들 애니메이션 */}
+          <div className={styles.loaderBox}>
+            <HorizontalDotsLoader />
           </div>
-          {/* 오른쪽: 빈 프레임/물음표 */}
-          <div
-            style={{
-              width: 240,
-              height: 240,
-              border: "4px dashed #e0e7ff",
-              borderRadius: 28,
-              background: "#f9fafb",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <span style={{ fontSize: 110, color: "#a1a1aa" }}>?</span>
+
+          {/* 오른쪽: 파란색 그라데이션 박스에 생성 아이콘 */}
+          <div className={styles.resultBox}>
+            <svg className={styles.iconSvg} viewBox="0 0 24 24">
+              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
+            </svg>
           </div>
         </div>
-        <h2
-          style={{ fontSize: "2.2rem", fontWeight: "bold", marginBottom: 18 }}
-        >
-          {message || "미디어아트 생성 중"}
-        </h2>
-        <p style={{ fontSize: "1.3rem", opacity: 0.8 }}>
-          잠시만 기다려주세요...
-        </p>
       </div>
     </div>
   );

@@ -1,0 +1,58 @@
+.contentWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.guideIconImage {
+  width: 65%;
+}
+
+.guideIconImage img {
+  max-width: 100%;
+  height: auto;
+}
+
+.stepsContainer {
+  display: flex;
+  gap: 50px;
+  justify-content: space-between;
+}
+
+.stepColumn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepNumber {
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: black;
+}
+
+.stepDescription {
+  margin-top: 0;
+  margin-bottom: 5px;
+  font-size: 1rem;
+  color: black;
+  text-align: center;
+}
+
+.stepImage {
+  width: 270px;
+}
+
+.stepImage img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.button {
+  margin-top: 8px;
+}

@@ -8,20 +8,20 @@ class NoticeManager {
    * 정보성 메시지 표시 (확인 필요)
    * @param {string} message - 표시할 메시지
    * @param {Function} onConfirm - 확인 시 실행할 콜백
+   * @param {string} title - 제목 (선택사항)
    */
-  showInfo(message, onConfirm) {
+  showInfo(message, onConfirm, title) {
     this.currentCallback = onConfirm;
-    this.listeners.forEach((listener) => listener({ message, type: "info" }));
+    this.notify({ message, type: "info", title });
   }
 
   /**
    * 경고 메시지 표시 (확인만)
    * @param {string} message - 표시할 메시지
+   * @param {string} title - 제목 (선택사항)
    */
-  showWarning(message) {
-    this.listeners.forEach((listener) =>
-      listener({ message, type: "warning" })
-    );
+  showWarning(message, title) {
+    this.notify({ message, type: "warning", title });
   }
 
   /**

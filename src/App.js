@@ -21,6 +21,7 @@ import NoticeModal from "./components/NoticeModal";
 // ============================================================================
 import useAppInitializer from "./hooks/useAppInitializer";
 import usePageTimer from "./hooks/usePageTimer";
+import useNoticeManager from "./hooks/useNoticeManager";
 
 // ============================================================================
 // Main Component
@@ -32,6 +33,7 @@ const App = () => {
 
   // ========== Initialization ==========
   useAppInitializer();
+  useNoticeManager();
   usePageTimer(currentPage);
 
   // ========== Render ==========

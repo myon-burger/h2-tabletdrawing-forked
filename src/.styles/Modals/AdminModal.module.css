@@ -1,0 +1,75 @@
+.fieldContainer {
+  margin-bottom: 15px;
+}
+
+.fieldLabel {
+  color: #3b4c5a;
+  font-weight: bold;
+  display: block;
+  margin-top: 8%;
+}
+
+.ipContainer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ipInput {
+  width: 5ch;
+  height: 36px;
+  border: none;
+  border-bottom: 2px solid #bfc8d6;
+  border-radius: 0;
+  text-align: center;
+  font-size: 16px;
+  outline: none;
+  background: transparent;
+  transition: border-bottom 0.2s;
+}
+
+.ipInput:focus {
+  border-bottom-color: #2d8cff;
+}
+
+.ipDot {
+  font-size: 18px;
+  color: #888;
+  line-height: 36px;
+}
+
+.ipColon {
+  margin: 0 8px;
+  font-size: 1.2em;
+  line-height: 1;
+  /* vertical-align: middle; // flex로 대체 */
+}
+
+.input {
+  width: 7ch;
+  height: 36px;
+  text-align: center;
+  border: none;
+  border-bottom: 2px solid #bfc8d6;
+  border-radius: 0;
+  font-size: 16px;
+  outline: none;
+  background: transparent;
+  transition: border-bottom 0.2s;
+}
+
+.input:focus {
+  border-bottom-color: #2d8cff;
+}
+
+.error {
+  color: #e74c3c;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.success {
+  color: #27ae60;
+  margin-bottom: 12px;
+  text-align: center;
+}

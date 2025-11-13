@@ -4,7 +4,6 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Tldraw, useEditor, track } from "@tldraw/tldraw";
-import { Home, HelpCircle } from "lucide-react";
 import "tldraw/tldraw.css";
 
 // ============================================================================
@@ -22,7 +21,7 @@ import {
   setSubmitImageUrl,
   setIslandNo,
 } from "../store/slices/appSlice";
-import { selectConstant } from "../store/slices/constantsSlice";
+import { selectConstant, loadConstants } from "../store/slices/constantsSlice";
 
 // ============================================================================
 // Utilities
@@ -66,7 +65,7 @@ const BoundsDisplay = track(() => {
 // ============================================================================
 // Constants
 // ============================================================================
-const ALLOWED_TOOLS = ["draw", "eraser", "select", "hand"];
+const ALLOWED_TOOLS = ["draw", "eraser"];
 
 const TLDRAW_COMPONENTS = {
   ActionsMenu: null,
@@ -85,11 +84,12 @@ const DrawingPage = () => {
   const dispatch = useDispatch();
   const submitImageUrl = useSelector((state) => state.app.submitImageUrl);
   const squareSize = useSelector(selectConstant("SQUARE_SIZE"));
+  const queueCount = useSelector(selectConstant("QUEUE_COUNT"));
 
   const [editorInstance, setEditorInstance] = useState(null);
-  const [processingOpen, setProcessingOpen] = useState(false);
+  const [showProcessing, setShowProcessing] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
-  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [showCategory, setShowCategory] = useState(false);
   const [preparedDrawing, setPreparedDrawing] = useState(null);
   const [cameraConfig, setCameraConfig] = useState(null);
   const [isPending, setIsPending] = useState(false);
@@ -116,27 +116,10 @@ const DrawingPage = () => {
   }, [squareSize]);
 
   // ========== Event Handlers ==========
-  const handleCategorySelected = async (selectedCategory) => {
-    if (!preparedDrawing) {
-      console.warn("[handleCategorySelected] No prepared drawing data");
-      return;
-    }
-
-    try {
-      await processDrawingSubmission(
-        preparedDrawing,
-        selectedCategory,
-        setProcessingOpen,
-        (url) => dispatch(setSubmitImageUrl(url)),
-        (no) => dispatch(setIslandNo(no)),
-        (page) => dispatch(setCurrentPage(page))
-      );
-    } catch (error) {
-      noticeManager.showWarning(error.message);
-      console.error("Submit error:", error);
-      setProcessingOpen(false);
-    }
-  };
+  // DrawingPage 진입 시 constants 업데이트
+  useEffect(() => {
+    dispatch(loadConstants());
+  }, [dispatch]);
 
   const handleEditorMount = (editor) => {
     setEditorInstance(editor);
@@ -158,10 +141,14 @@ const DrawingPage = () => {
 
   const handleResetCanvas = () => {
     if (!editorInstance) return;
-    noticeManager.showInfo("그림을 모두 지우시겠습니까?", () => {
-      const shapeIds = Array.from(editorInstance.getCurrentPageShapeIds());
-      editorInstance.deleteShapes(shapeIds);
-    });
+    noticeManager.showInfo(
+      "그림을 모두 지우고 새로운 캔버스를 만들까요?",
+      () => {
+        const shapeIds = Array.from(editorInstance.getCurrentPageShapeIds());
+        editorInstance.deleteShapes(shapeIds);
+      },
+      "새로 그리기"
+    );
   };
 
   const handlePrepareSubmit = async () => {
@@ -182,7 +169,7 @@ const DrawingPage = () => {
         squareSize
       );
       setPreparedDrawing(preparedData);
-      setCategoryOpen(true);
+      setShowCategory(true);
     } catch (error) {
       noticeManager.showWarning(error.message);
     } finally {
@@ -190,40 +177,91 @@ const DrawingPage = () => {
     }
   };
 
+  const handleCategorySelected = async (selectedCategory) => {
+    if (!preparedDrawing) {
+      console.warn("[handleCategorySelected] No prepared drawing data");
+      return;
+    }
+
+    try {
+      setShowCategory(false);
+      setShowProcessing(true);
+
+      await processDrawingSubmission(
+        preparedDrawing,
+        selectedCategory,
+        (url) => dispatch(setSubmitImageUrl(url)),
+        (no) => dispatch(setIslandNo(no)),
+        (page) => dispatch(setCurrentPage(page))
+      );
+    } catch (error) {
+      noticeManager.showWarning(error.message);
+      console.error("Submit error:", error);
+      setShowProcessing(false);
+    }
+  };
+
   // ========== Render ==========
   return (
     <div className={styles.drawingPage}>
+      <style>{`
+      .tl-watermark_SEE-LICENSE,
+      .tlui-navigation-panel,
+      .tlui-layout__top__right {
+        display: none !important;
+      }
+    `}</style>
       {/* Modals */}
-      <CategoryModal
-        open={categoryOpen}
-        setCategoryOpen={setCategoryOpen}
-        onSubmit={handleCategorySelected}
-      />
-      <ProcessingModal open={processingOpen} imageUrl={submitImageUrl} />
+      {showCategory && (
+        <CategoryModal
+          onSubmit={handleCategorySelected}
+          onClose={() => setShowCategory(false)}
+        />
+      )}
+      {showProcessing && (
+        <ProcessingModal imageUrl={submitImageUrl} queueCount={queueCount} />
+      )}
       {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
 
       {/* Header */}
       <div className={styles.menuBar}>
         <div className={styles.menuTitle}>
-          <h2 className={styles.titleText}>드로잉 캔버스</h2>
           <div className={styles.guidePanel}>
             <button
               onClick={() => dispatch(setCurrentPage("main"))}
               className={styles.homeButton}
               aria-label="Home"
             >
-              <Home className={styles.homeIconOnly} />
-              <span className={styles.homeLabel}>Home</span>
+              <img
+                src="/icons/1.Home-b.png"
+                alt="홈"
+                className={styles.homeIconOnly}
+              />
+              <span className={styles.homeLabel}>홈으로 이동</span>
             </button>
             <button
               onClick={() => setShowGuide(true)}
-              className={styles.guideGuideButton}
+              className={styles.guideButton}
               aria-label="사용 가이드"
             >
-              <HelpCircle className={styles.guideIconOnly} />
+              <img
+                src="/icons/2.Guide-b.png"
+                alt="가이드"
+                className={styles.guideIconOnly}
+              />
               <span className={styles.guideLabel}>사용 가이드</span>
             </button>
           </div>
+          <h2 className={styles.titleText}>
+            캔버스에서 섬의 모습을 그려보세요
+          </h2>
+          <button
+            className={styles.submitButton}
+            onClick={handlePrepareSubmit}
+            disabled={isPending || !editorInstance}
+          >
+            제출하기
+          </button>
         </div>
       </div>
 
@@ -239,22 +277,14 @@ const DrawingPage = () => {
         )}
       </div>
 
-      {/* Canvas Action Buttons - 외부로 이동 */}
-      <div className={styles.buttonGroup}>
-        <button className={styles.newDrawButton} onClick={handleResetCanvas}>
-          새로 그리기
-        </button>
-        <button
-          className={styles.submitButton}
-          onClick={handlePrepareSubmit}
-          disabled={isPending || !editorInstance}
-          onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
-          onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
-          onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-        >
-          제출하기
-        </button>
-      </div>
+      {/* Canvas Action Buttons */}
+      <button
+        className={styles.newDrawButton}
+        onClick={handleResetCanvas}
+        aria-label="전체 삭제"
+      >
+        <img src="/icons/delete.svg" alt="전체 삭제" />
+      </button>
     </div>
   );
 };

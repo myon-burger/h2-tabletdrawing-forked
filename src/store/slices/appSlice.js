@@ -5,6 +5,7 @@ const initialState = {
   remainingTime: 0,
   submitImageUrl: null,
   islandNo: null,
+  noticeMessage: null, // 추가
 };
 
 const appSlice = createSlice({
@@ -28,6 +29,10 @@ const appSlice = createSlice({
     setIslandNo: (state, action) => {
       state.islandNo = action.payload;
     },
+    // 추가
+    setNoticeMessage: (state, action) => {
+      state.noticeMessage = action.payload;
+    },
     resetToMain: (state) => {
       state.currentPage = "main";
       state.submitImageUrl = null;
@@ -42,6 +47,7 @@ export const {
   decrementRemainingTime,
   setSubmitImageUrl,
   setIslandNo,
+  setNoticeMessage, // 추가
   resetToMain,
 } = appSlice.actions;
 

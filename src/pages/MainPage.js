@@ -15,8 +15,8 @@ const PAGE_CONFIG = {
     // src: "/images/background.jpg", // 이미지로 바꿀 경우
   },
   content: {
-    title: "미디어 아트 스튜디오",
-    subtitle: "당신만의 창작물을 만들어보세요",
+    title: "AI 인터랙티브 아트",
+    subtitle: "그려서 만드는 나만의 여수섬 미디어아트",
     buttonText: "시작하기",
   },
   admin: {
@@ -71,6 +71,9 @@ const MainPage = () => {
 
   return (
     <div className={styles.mainPage}>
+      {/* 관리자 모달 */}
+      {showAdmin && <AdminModal onClose={() => setShowAdmin(false)} />}
+
       {/* 배경 레이어 */}
       <div className={styles.backgroundLayer}>
         {PAGE_CONFIG.background.type === "video" ? (
@@ -92,12 +95,15 @@ const MainPage = () => {
         )}
       </div>
 
+      {/* 오버레이 레이어 */}
+      <div className={styles.overlayLayer} />
+
       {/* 콘텐츠 레이어 */}
       <div className={styles.contentLayer}>
         {/* 상단: 타이틀 영역 */}
         <div className={styles.topSection}>
-          <h1 className={styles.title}>{PAGE_CONFIG.content.title}</h1>
           <p className={styles.subtitle}>{PAGE_CONFIG.content.subtitle}</p>
+          <h1 className={styles.title}>{PAGE_CONFIG.content.title}</h1>
         </div>
 
         {/* 하단: 버튼 영역 */}
@@ -115,9 +121,6 @@ const MainPage = () => {
         aria-label="관리자 진입"
         tabIndex={-1}
       />
-
-      {/* 관리자 모달 */}
-      {showAdmin && <AdminModal onClose={() => setShowAdmin(false)} />}
     </div>
   );
 };

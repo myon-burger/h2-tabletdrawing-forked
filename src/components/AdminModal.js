@@ -1,122 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import styles from "../.styles/MainPage.module.css";
+import commonStyles from "../.styles/Modals/_CommonModal.module.css";
+import styles from "../.styles/Modals/AdminModal.module.css";
 import { db } from "../firebase";
 import { doc, setDoc } from "firebase/firestore";
 import { loadConstants, selectConstants } from "../store/slices/constantsSlice";
-
-const MODAL_STYLES = {
-  overlay: {
-    background: "rgba(0,0,0,0.35)",
-    position: "fixed",
-    top: 0,
-    left: 0,
-    width: "100vw",
-    height: "100vh",
-    zIndex: 1000,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  modal: {
-    background: "#fff",
-    borderRadius: 16,
-    boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
-    padding: 32,
-    minWidth: 340,
-    maxWidth: 500,
-    width: "90%",
-    position: "relative",
-    maxHeight: "80vh",
-    overflowY: "auto",
-  },
-  title: {
-    marginTop: 0,
-    marginBottom: 24,
-    textAlign: "center",
-    color: "#2d3a4a",
-  },
-  fieldContainer: {
-    marginBottom: 20,
-  },
-  label: {
-    color: "#3b4c5a",
-    fontWeight: "bold",
-  },
-  ipContainer: {
-    display: "flex",
-    gap: 6,
-    marginTop: 8,
-  },
-  ipInput: {
-    width: 44,
-    height: 36,
-    border: "none",
-    borderBottom: "2px solid #bfc8d6",
-    borderRadius: 0,
-    textAlign: "center",
-    fontSize: 16,
-    outline: "none",
-    background: "transparent",
-    transition: "border-bottom 0.2s",
-  },
-  ipDot: {
-    fontSize: 18,
-    color: "#888",
-  },
-  input: {
-    width: "100%",
-    height: 36,
-    marginTop: 8,
-    border: "none",
-    borderBottom: "2px solid #bfc8d6",
-    borderRadius: 0,
-    fontSize: 16,
-    paddingLeft: 8,
-    outline: "none",
-    background: "transparent",
-    transition: "border-bottom 0.2s",
-  },
-  error: {
-    color: "#e74c3c",
-    marginBottom: 12,
-    textAlign: "center",
-  },
-  success: {
-    color: "#27ae60",
-    marginBottom: 12,
-    textAlign: "center",
-  },
-  buttonContainer: {
-    display: "flex",
-    gap: 10,
-    justifyContent: "center",
-    marginTop: 12,
-  },
-  saveButton: {
-    background: "#2d8cff",
-    color: "#fff",
-    border: "none",
-    borderRadius: 8,
-    padding: "10px 24px",
-    fontWeight: 600,
-    fontSize: 16,
-    cursor: "pointer",
-    boxShadow: "0 2px 8px rgba(45,140,255,0.08)",
-    transition: "background 0.2s",
-  },
-  closeButton: {
-    background: "#f4f6fa",
-    color: "#2d3a4a",
-    border: "1px solid #bfc8d6",
-    borderRadius: 8,
-    padding: "10px 24px",
-    fontWeight: 500,
-    fontSize: 16,
-    cursor: "pointer",
-    transition: "background 0.2s",
-  },
-};
 
 const AdminModal = ({ onClose }) => {
   const dispatch = useDispatch();
@@ -224,104 +112,109 @@ const AdminModal = ({ onClose }) => {
       await dispatch(loadConstants()).unwrap();
 
       setSuccess("저장되었습니다!");
-
-      // 1초 후 모달 닫기
-      setTimeout(() => {
-        onClose();
-      }, 1000);
     } catch (e) {
       setError("저장에 실패했습니다.");
+    } finally {
       setSaving(false);
     }
   };
 
   // 필드 렌더링
-  const renderField = (key, value) => {
-    if (key === "SERVER_HOST") {
-      return (
-        <div style={MODAL_STYLES.fieldContainer} key={key}>
-          <label>
-            <div style={MODAL_STYLES.label}>{key}</div>
-            <div style={MODAL_STYLES.ipContainer}>
-              {(value || ["", "", "", ""]).map((field, idx) => (
-                <React.Fragment key={idx}>
-                  <input
-                    type="text"
-                    value={field}
-                    maxLength={3}
-                    style={MODAL_STYLES.ipInput}
-                    onChange={(e) =>
-                      handleHostChange(
-                        idx,
-                        e.target.value.replace(/[^0-9]/g, "")
-                      )
-                    }
-                  />
-                  {idx < 3 && <span style={MODAL_STYLES.ipDot}>.</span>}
-                </React.Fragment>
-              ))}
-            </div>
-          </label>
+  const renderHostAndPort = (host, port) => (
+    <div className={styles.fieldContainer} key="SERVER_HOST_PORT">
+      <label>
+        <div className={styles.fieldLabel}>SERVER_HOST : PORT</div>
+        <div className={styles.ipContainer}>
+          {(host || ["", "", "", ""]).map((field, idx) => (
+            <React.Fragment key={idx}>
+              <input
+                type="text"
+                value={field}
+                maxLength={3}
+                className={styles.ipInput}
+                onChange={(e) =>
+                  handleHostChange(idx, e.target.value.replace(/[^0-9]/g, ""))
+                }
+              />
+              {idx < 3 && <span className={styles.ipDot}>.</span>}
+            </React.Fragment>
+          ))}
+          <span className={styles.ipColon} style={{ margin: "0 8px" }}>
+            :
+          </span>
+          <input
+            type="text"
+            value={port}
+            maxLength={5}
+            className={styles.input}
+            style={{ width: 60 }}
+            onChange={(e) =>
+              handleFieldChange(
+                "SERVER_PORT",
+                e.target.value.replace(/[^0-9]/g, "")
+              )
+            }
+          />
         </div>
-      );
-    } else if (key === "SERVER_PORT") {
-      return (
-        <div style={MODAL_STYLES.fieldContainer} key={key}>
-          <label>
-            <div style={MODAL_STYLES.label}>{key}</div>
-            <input
-              type="text"
-              value={value}
-              maxLength={5}
-              style={{ ...MODAL_STYLES.input, width: 90 }}
-              onChange={(e) =>
-                handleFieldChange(key, e.target.value.replace(/[^0-9]/g, ""))
-              }
-            />
-          </label>
-        </div>
-      );
-    } else {
-      return (
-        <div style={MODAL_STYLES.fieldContainer} key={key}>
-          <label>
-            <div style={MODAL_STYLES.label}>{key}</div>
-            <input
-              type="text"
-              value={value}
-              style={MODAL_STYLES.input}
-              onChange={(e) => handleFieldChange(key, e.target.value)}
-            />
-          </label>
-        </div>
-      );
-    }
-  };
+      </label>
+    </div>
+  );
+
+  // 일반 필드 렌더링 함수 추가
+  const renderField = (key, value) => (
+    <div className={styles.fieldContainer} key={key}>
+      <label>
+        <div className={styles.fieldLabel}>{key}</div>
+        <input
+          type="text"
+          value={value}
+          className={styles.input}
+          onChange={(e) => handleFieldChange(key, e.target.value)}
+        />
+      </label>
+    </div>
+  );
 
   return (
-    <div className={styles.adminModalOverlay} style={MODAL_STYLES.overlay}>
-      <div className={styles.adminModal} style={MODAL_STYLES.modal}>
-        <h2 style={MODAL_STYLES.title}>관리자 창</h2>
+    <div className={`${commonStyles.modalOverlay} ${styles.modalOverlay}`}>
+      <div className={`${commonStyles.modalBox} ${styles.modalBox}`}>
+        <h2 className={commonStyles.modalTitle}>관리자 창</h2>
 
-        {Object.keys(config).map((key) => renderField(key, config[key]))}
+        {/* SERVER_HOST와 SERVER_PORT를 한 줄로 렌더링 */}
+        {renderHostAndPort(
+          config.SERVER_HOST && Array.isArray(config.SERVER_HOST)
+            ? config.SERVER_HOST
+            : ["", "", "", ""],
+          config.SERVER_PORT ?? ""
+        )}
 
-        {error && <div style={MODAL_STYLES.error}>{error}</div>}
-        {success && <div style={MODAL_STYLES.success}>{success}</div>}
+        {/* 나머지 필드들 렌더링 (QUEUE_COUNT, SERVER_HOST, SERVER_PORT 제외) */}
+        {Object.keys(config)
+          .filter(
+            (key) =>
+              key !== "SERVER_HOST" &&
+              key !== "SERVER_PORT" &&
+              key !== "QUEUE_COUNT"
+          )
+          .map((key) => renderField(key, config[key]))}
 
-        <div style={MODAL_STYLES.buttonContainer}>
+        {error && <div className={styles.error}>{error}</div>}
+        {success && <div className={styles.success}>{success}</div>}
+
+        <div className={commonStyles.buttonContainer}>
+          <button
+            onClick={onClose}
+            className={`${commonStyles.button} ${commonStyles.buttonSecondary}`}
+            disabled={saving}
+          >
+            닫기
+          </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            style={{
-              ...MODAL_STYLES.saveButton,
-              cursor: saving ? "not-allowed" : "pointer",
-              opacity: saving ? 0.7 : 1,
-            }}
+            className={`${commonStyles.button} ${commonStyles.buttonPrimary}`}
           >
-            {saving ? "저장 중..." : "저장"}
-          </button>
-          <button onClick={onClose} style={MODAL_STYLES.closeButton}>
-            닫기
+            저장
           </button>
         </div>
       </div>

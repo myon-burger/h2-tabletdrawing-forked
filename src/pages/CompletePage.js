@@ -1,17 +1,23 @@
-import React from "react";
+import React, { useState } from "react";
 import styles from "../.styles/CompletePage.module.css";
 import islandInfo from "../.data/islandInfo";
 import { useDispatch } from "react-redux";
 import { setCurrentPage } from "../store/slices/appSlice";
+import SaveModal from "../components/SaveModal";
 
 const CompletePage = ({ imageUrl, islandNo }) => {
   const dispatch = useDispatch();
+  const [showSaveModal, setShowSaveModal] = useState(false);
+
+  const handleExit = () => window.location.reload();
 
   const handleStartOver = () => {
     dispatch(setCurrentPage("drawing"));
   };
 
-  const handleExit = () => window.location.reload();
+  const handleSave = () => {
+    setShowSaveModal(true);
+  };
 
   const islandTitle = islandInfo[islandNo]?.title || "";
   const islandContent = islandInfo[islandNo]?.content || "";
@@ -77,12 +83,22 @@ const CompletePage = ({ imageUrl, islandNo }) => {
           <button onClick={handleExit} className={styles.btn}>
             종료
           </button>
-          <button className={styles.btn}>저장 하기</button>
+          <button onClick={handleSave} className={styles.btn}>
+            저장 하기
+          </button>
           <button onClick={handleStartOver} className={styles.btn}>
             다시 그리기
           </button>
         </div>
       </div>
+
+      {showSaveModal && (
+        <SaveModal
+          onClose={() => setShowSaveModal(false)}
+          imageUrl={imageUrl || process.env.PUBLIC_URL + "/img/test.png"}
+          qrImageUrl={process.env.PUBLIC_URL + "/img/qr-code.png"}
+        />
+      )}
     </div>
   );
 };

@@ -34,7 +34,8 @@
     "eject": "pnpm exec react-scripts eject",
     "android": "pnpm exec cap add android",
     "studio": "pnpm exec cap open android",
-    "live": "pnpm exec cap run android --live-reload"
+    "live": "pnpm exec cap run android --live-reload",
+    "test-live": "set REACT_APP_IS_TEST=true && pnpm exec cap run android --live-reload"
   },
   "eslintConfig": {
     "extends": [
