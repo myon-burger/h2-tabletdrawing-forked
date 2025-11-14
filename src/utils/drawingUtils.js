@@ -102,6 +102,43 @@ function convertBlobToDataUrl(blob) {
 }
 
 /**
+ * 두 점 사이의 거리 계산
+ */
+function getDistance(p1, p2) {
+  const dx = p2.x - p1.x;
+  const dy = p2.y - p1.y;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+/**
+ * 두 점 사이를 보간하여 중간 점들 생성
+ * @param {Object} p1 - 시작점 {x, y}
+ * @param {Object} p2 - 끝점 {x, y}
+ * @param {number} maxDistance - 점들 사이의 최대 간격
+ * @returns {Array} 보간된 점들의 배열
+ */
+function interpolatePoints(p1, p2, maxDistance = 2) {
+  const distance = getDistance(p1, p2);
+
+  if (distance <= maxDistance) {
+    return [p2];
+  }
+
+  const steps = Math.ceil(distance / maxDistance);
+  const interpolated = [];
+
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    interpolated.push({
+      x: +(p1.x + (p2.x - p1.x) * t).toFixed(2),
+      y: +(p1.y + (p2.y - p1.y) * t).toFixed(2),
+    });
+  }
+
+  return interpolated;
+}
+
+/**
  * 박스 영역 안의 shape만 필터링하여 서버 요구 구조로 변환
  */
 function convertShapesToServerFormat(allShapes, box, squareSize) {
@@ -135,21 +172,41 @@ function convertShapesToServerFormat(allShapes, box, squareSize) {
     .map((shape) => {
       const newX = +(shape.x - box.x).toFixed(2);
       const newY = +(squareSize - (shape.y - box.y)).toFixed(2);
+
+      // 보간 적용
+      const interpolatedPoints = [];
+
+      if (shape.props.segments) {
+        for (const segment of shape.props.segments) {
+          if (!Array.isArray(segment.points)) continue;
+
+          for (let i = 0; i < segment.points.length; i++) {
+            const pt = segment.points[i];
+            const currentPoint = {
+              x: +(pt.x + newX).toFixed(2),
+              y: +(-pt.y + newY).toFixed(2),
+            };
+
+            if (i === 0) {
+              // 첫 번째 점은 그대로 추가
+              interpolatedPoints.push(currentPoint);
+            } else {
+              // 이전 점과 현재 점 사이를 보간
+              const prevPoint =
+                interpolatedPoints[interpolatedPoints.length - 1];
+              const newPoints = interpolatePoints(prevPoint, currentPoint, 2); // 2픽셀 간격
+              interpolatedPoints.push(...newPoints);
+            }
+          }
+        }
+      }
+
       return {
         name: shape.id,
         color: shape.props.color,
         x: newX,
         y: newY,
-        points: shape.props.segments
-          ? shape.props.segments.flatMap((s) =>
-              Array.isArray(s.points)
-                ? s.points.map((pt) => ({
-                    x: +(pt.x + newX).toFixed(2),
-                    y: +(-pt.y + newY).toFixed(2),
-                  }))
-                : []
-            )
-          : [],
+        points: interpolatedPoints,
       };
     });
 }
@@ -165,13 +222,15 @@ function convertShapesToServerFormat(allShapes, box, squareSize) {
  * @param {Function} setSubmitImageUrl - 미리보기 이미지 URL 설정
  * @param {Function} setIslandNo - 섬 번호 설정
  * @param {Function} setCurrentPage - 페이지 전환 함수
+ * @param {Function} setGeneratedImageUrl - 생성된 이미지 URL 설정 (추가)
  */
 export async function processDrawingSubmission(
   { blob, shapesData, imageDataUrl, canvasWidth, canvasHeight },
   category,
   setSubmitImageUrl,
   setIslandNo,
-  setCurrentPage
+  setCurrentPage,
+  setGeneratedImageUrl // 추가
 ) {
   try {
     // [4-3-1] 처리 중 UI 표시 및 미리보기 설정
@@ -189,10 +248,12 @@ export async function processDrawingSubmission(
       URL.revokeObjectURL(link.href);
 
       setIslandNo(Math.floor(Math.random() * 365));
-      await new Promise((resolve) => setTimeout(resolve, 20000000));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      // 테스트용 더미 URL
+      setGeneratedImageUrl(process.env.PUBLIC_URL + "/img/test.png");
     } else {
       // [4-3-3-프로덕션] 프로덕션 모드: 서버 통신
-      await sendDataToServer(
+      const generatedUrl = await sendDataToServer(
         blob,
         fileName,
         shapesData,
@@ -201,6 +262,11 @@ export async function processDrawingSubmission(
         canvasWidth,
         canvasHeight
       );
+
+      // 서버에서 받은 생성된 이미지 URL 설정
+      if (generatedUrl) {
+        setGeneratedImageUrl(generatedUrl);
+      }
     }
 
     // [4-3-4] 완료 페이지로 전환

@@ -6,14 +6,9 @@ import AdminModal from "../components/AdminModal";
 import styles from "../.styles/MainPage.module.css";
 
 // ============================================================================
-// 페이지 구조 설정
+// Constants
 // ============================================================================
 const PAGE_CONFIG = {
-  background: {
-    type: "video", // "video" | "image"
-    src: "/video/test.mp4",
-    // src: "/images/background.jpg", // 이미지로 바꿀 경우
-  },
   content: {
     title: "AI 인터랙티브 아트",
     subtitle: "그려서 만드는 나만의 여수섬 미디어아트",
@@ -26,31 +21,89 @@ const PAGE_CONFIG = {
 };
 
 // ============================================================================
-// 메인 컴포넌트
+// Utilities
 // ============================================================================
-const MainPage = () => {
-  const dispatch = useDispatch();
-  const videoRef = useRef(null);
-  const tapTimeout = useRef(null);
+/**
+ * URL에서 미디어 타입 감지
+ */
+const getMediaType = (url) => {
+  if (!url) return "image";
+  const extension = url.split("?")[0].split(".").pop().toLowerCase();
+  const videoExtensions = ["mp4", "webm", "ogg", "mov", "avi"];
+  return videoExtensions.includes(extension) ? "video" : "image";
+};
 
+// ============================================================================
+// Custom Hooks
+// ============================================================================
+/**
+ * 비디오 자동 재생 관리 훅
+ */
+const useVideoAutoplay = (
+  videoRef,
+  preloadedMediaRef,
+  mediaType,
+  backgroundUrl
+) => {
+  const playAttempted = useRef(false);
+
+  useEffect(() => {
+    if (
+      mediaType === "video" &&
+      videoRef.current &&
+      preloadedMediaRef?.current
+    ) {
+      // 이미 재생 시도했으면 스킵
+      if (playAttempted.current) return;
+
+      const preloadedVideo = preloadedMediaRef.current;
+
+      // src만 설정 (새로운 로드 요청 방지)
+      if (videoRef.current.src !== preloadedVideo.src) {
+        videoRef.current.src = preloadedVideo.src;
+      }
+
+      // 처음부터 재생
+      videoRef.current.currentTime = 0;
+
+      // 재생 시도
+      const playPromise = videoRef.current.play();
+
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            playAttempted.current = true;
+          })
+          .catch((err) => {
+            // 사용자 인터랙션 후 재시도
+            const playOnInteraction = () => {
+              videoRef.current?.play().catch(() => {});
+              document.removeEventListener("click", playOnInteraction);
+              document.removeEventListener("touchstart", playOnInteraction);
+            };
+            document.addEventListener("click", playOnInteraction);
+            document.addEventListener("touchstart", playOnInteraction);
+          });
+      }
+    }
+
+    // cleanup
+    return () => {
+      playAttempted.current = false;
+    };
+  }, [mediaType, backgroundUrl, preloadedMediaRef, videoRef]);
+};
+
+/**
+ * 관리자 모달 토글 훅
+ */
+const useAdminModal = () => {
   const [adminTapCount, setAdminTapCount] = useState(0);
   const [showAdmin, setShowAdmin] = useState(false);
+  const tapTimeout = useRef(null);
 
-  // 페이지가 로딩될 때 비디오를 미리 load
-  useEffect(() => {
-    if (PAGE_CONFIG.background.type === "video" && videoRef.current) {
-      videoRef.current.load();
-    }
-  }, []);
-
-  const handleStartClick = () => {
-    dispatch(setCurrentPage("drawing"));
-  };
-
-  // 우상단 투명 버튼 클릭 핸들러
   const handleAdminTap = () => {
     if (adminTapCount === 0) {
-      // 첫 탭 시 타이머 시작
       if (tapTimeout.current) clearTimeout(tapTimeout.current);
       tapTimeout.current = setTimeout(
         () => setAdminTapCount(0),
@@ -69,31 +122,52 @@ const MainPage = () => {
     });
   };
 
+  const closeAdminModal = () => setShowAdmin(false);
+
+  return { showAdmin, handleAdminTap, closeAdminModal };
+};
+
+// ============================================================================
+// 메인 컴포넌트
+// ============================================================================
+const MainPage = ({ backgroundUrl, preloadedMediaRef }) => {
+  const dispatch = useDispatch();
+  const videoRef = useRef(null);
+
+  // ========== Media Type ==========
+  const mediaType = backgroundUrl ? getMediaType(backgroundUrl) : null;
+
+  // ========== Custom Hooks ==========
+  useVideoAutoplay(videoRef, preloadedMediaRef, mediaType, backgroundUrl);
+  const { showAdmin, handleAdminTap, closeAdminModal } = useAdminModal();
+
+  // ========== Event Handlers ==========
+  const handleStartClick = () => {
+    dispatch(setCurrentPage("drawing"));
+  };
+
+  // ========== Render ==========
   return (
     <div className={styles.mainPage}>
       {/* 관리자 모달 */}
-      {showAdmin && <AdminModal onClose={() => setShowAdmin(false)} />}
+      {showAdmin && <AdminModal onClose={closeAdminModal} />}
 
       {/* 배경 레이어 */}
-      <div className={styles.backgroundLayer}>
-        {PAGE_CONFIG.background.type === "video" ? (
-          <video
-            ref={videoRef}
-            src={process.env.PUBLIC_URL + PAGE_CONFIG.background.src}
-            className={styles.bgMedia}
-            autoPlay
-            muted
-            loop
-            preload="auto"
-          />
-        ) : (
-          <img
-            src={process.env.PUBLIC_URL + PAGE_CONFIG.background.src}
-            alt="배경"
-            className={styles.bgMedia}
-          />
-        )}
-      </div>
+      {backgroundUrl && (
+        <div className={styles.backgroundLayer}>
+          {mediaType === "video" ? (
+            <video
+              ref={videoRef}
+              className={styles.bgMedia}
+              muted
+              loop
+              playsInline
+            />
+          ) : (
+            <img src={backgroundUrl} alt="배경" className={styles.bgMedia} />
+          )}
+        </div>
+      )}
 
       {/* 오버레이 레이어 */}
       <div className={styles.overlayLayer} />

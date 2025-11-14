@@ -7,30 +7,39 @@
 .labelSection {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 32px;
+  /* gap: 12px; */
+  margin-bottom: 48px;
+  text-align: center;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin: 0 0 15px 0;
   text-align: center;
 }
 
 .queueInfo {
   font-size: 1.3rem;
-  font-weight: 600;
-  color: #6366f1;
-  margin: 0;
+  color: #6b7280;
+  margin: 0 0 24px 0;
+  text-align: center;
 }
 
 .imageSection {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 40px;
+  gap: 10px;
 }
 
 .imageBox {
-  width: 200px;
-  height: 200px;
+  width: 280px;
+  height: 280px;
   border-radius: 20px;
-  background: #e5e7eb;
+  border: 5px solid #d5d5d5;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -38,7 +47,7 @@
 }
 
 .loaderBox {
-  width: 300px;
+  /* width: 300px; */
   height: 200px;
   display: flex;
   align-items: center;
@@ -46,17 +55,12 @@
 }
 
 .resultBox {
-  width: 200px;
-  height: 200px;
+  width: 280px;
+  height: 280px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.iconSvg {
-  width: 80px;
-  height: 80px;
-  fill: white;
+  border: 5px solid #2a85ff;
 }

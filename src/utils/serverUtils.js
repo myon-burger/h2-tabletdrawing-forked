@@ -11,6 +11,7 @@ import { getIslandId, generateImage } from "../server/Client";
  * @param {string} category - 카테고리
  * @param {number} canvasWidth - 캔버스 너비
  * @param {number} canvasHeight - 캔버스 높이
+ * @returns {Promise<string>} 생성된 이미지의 DataURL
  */
 export async function sendDataToServer(
   blob,
@@ -45,7 +46,22 @@ export async function sendDataToServer(
     };
 
     // 이미지 생성 요청
-    await generateImage(sketchJson);
+    const result = await generateImage(sketchJson);
+
+    // base64 문자열을 DataURL로 변환
+    // 서버 응답 형태에 따라 조정 필요 (예: result.image 또는 result.generated_image)
+    const base64Image = result.image || result.generated_image;
+
+    if (!base64Image) {
+      throw new Error("생성된 이미지를 받지 못했습니다.");
+    }
+
+    // base64 문자열이 "data:image/png;base64," 접두사가 없으면 추가
+    const generatedImageUrl = base64Image.startsWith("data:")
+      ? base64Image
+      : `data:image/png;base64,${base64Image}`;
+
+    return generatedImageUrl;
   } catch (error) {
     throw error;
   }

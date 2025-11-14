@@ -22,6 +22,7 @@ import NoticeModal from "./components/NoticeModal";
 import useAppInitializer from "./hooks/useAppInitializer";
 import usePageTimer from "./hooks/usePageTimer";
 import useNoticeManager from "./hooks/useNoticeManager";
+import useMediaPreloader from "./hooks/useMediaPreloader";
 
 // ============================================================================
 // Main Component
@@ -36,10 +37,18 @@ const App = () => {
   useNoticeManager();
   usePageTimer(currentPage);
 
+  // ========== Preload Background Media ==========
+  const { preloadedMediaRef, downloadUrl } = useMediaPreloader();
+
   // ========== Render ==========
   return (
     <div style={{ userSelect: "none" }}>
-      {currentPage === "main" && <MainPage />}
+      {currentPage === "main" && (
+        <MainPage
+          backgroundUrl={downloadUrl}
+          preloadedMediaRef={preloadedMediaRef}
+        />
+      )}
       {currentPage === "drawing" && <DrawingPage />}
       {currentPage === "complete" && (
         <CompletePage imageUrl={submitImageUrl} islandNo={islandNo} />

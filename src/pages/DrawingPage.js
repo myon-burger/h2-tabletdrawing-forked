@@ -20,6 +20,7 @@ import {
   setCurrentPage,
   setSubmitImageUrl,
   setIslandNo,
+  setGeneratedImageUrl, // 추가
 } from "../store/slices/appSlice";
 import { selectConstant, loadConstants } from "../store/slices/constantsSlice";
 
@@ -192,13 +193,24 @@ const DrawingPage = () => {
         selectedCategory,
         (url) => dispatch(setSubmitImageUrl(url)),
         (no) => dispatch(setIslandNo(no)),
-        (page) => dispatch(setCurrentPage(page))
+        (page) => dispatch(setCurrentPage(page)),
+        (url) => dispatch(setGeneratedImageUrl(url)) // 추가
       );
     } catch (error) {
       noticeManager.showWarning(error.message);
       console.error("Submit error:", error);
       setShowProcessing(false);
     }
+  };
+
+  const handleGoHome = () => {
+    noticeManager.showInfo(
+      "홈으로 이동하면 그린 그림이 모두 지워집니다. 이동할까요?",
+      () => {
+        dispatch(setCurrentPage("main"));
+      },
+      "홈으로 이동"
+    );
   };
 
   // ========== Render ==========
@@ -228,7 +240,7 @@ const DrawingPage = () => {
         <div className={styles.menuTitle}>
           <div className={styles.guidePanel}>
             <button
-              onClick={() => dispatch(setCurrentPage("main"))}
+              onClick={handleGoHome}
               className={styles.homeButton}
               aria-label="Home"
             >
@@ -252,9 +264,7 @@ const DrawingPage = () => {
               <span className={styles.guideLabel}>사용 가이드</span>
             </button>
           </div>
-          <h2 className={styles.titleText}>
-            캔버스에서 섬의 모습을 그려보세요
-          </h2>
+          <h2 className={styles.titleText}>캔버스에 섬의 모습을 그려보세요</h2>
           <button
             className={styles.submitButton}
             onClick={handlePrepareSubmit}

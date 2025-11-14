@@ -3,26 +3,51 @@ import commonStyles from "../.styles/Modals/_CommonModal.module.css";
 import styles from "../.styles/Modals/ProcessingModal.module.css";
 
 // 좌에서 우로 이동하는 점들 로딩 애니메이션
-const HorizontalDotsLoader = () => (
-  <svg width="200" height="40" viewBox="0 0 200 40">
-    {[0, 1, 2, 3, 4].map((i) => {
-      const cx = 30 + i * 35;
-      const colors = ["#d1d5db", "#9ca3af", "#6b7280", "#60a5fa", "#3b82f6"];
+const HorizontalDotsLoader = () => {
+  const width = 300;
+  const dotCount = 6;
+  const spacing = width / (dotCount + 1);
 
-      return (
-        <circle key={i} cx={cx} cy="20" r="8" fill={colors[i]}>
-          <animate
-            attributeName="opacity"
-            values="0;1;1;0"
-            dur="2s"
-            begin={`${i * 0.15}s`}
-            repeatCount="indefinite"
-          />
-        </circle>
-      );
-    })}
-  </svg>
-);
+  // 애니메이션 설정
+  const animationDuration = 2; // 전체 애니메이션 주기 (초)
+  const delayBetweenDots = 0.15; // 점들 사이의 시작 지연 시간 (초)
+  const opacityPattern = "0;1;1;0"; // 투명도 변화 패턴 (페이드인-유지-페이드아웃)
+
+  const colors = [
+    "#f2f2f2",
+    "#cccccc",
+    "#999999",
+    "#7391ba",
+    "#4e8bde",
+    "#2886f8",
+  ];
+
+  return (
+    <svg width={width} height="40" viewBox={`0 0 ${width} 40`}>
+      {Array.from({ length: dotCount }).map((_, i) => {
+        const cx = spacing * (i + 1);
+
+        return (
+          <circle
+            key={i}
+            cx={cx}
+            cy="20"
+            r="8"
+            fill={colors[i % colors.length]}
+          >
+            <animate
+              attributeName="opacity"
+              values={opacityPattern}
+              dur={`${animationDuration}s`}
+              begin={`${i * delayBetweenDots}s`}
+              repeatCount="indefinite"
+            />
+          </circle>
+        );
+      })}
+    </svg>
+  );
+};
 
 const ProcessingModal = ({ imageUrl, queueCount }) => {
   return (
@@ -33,10 +58,20 @@ const ProcessingModal = ({ imageUrl, queueCount }) => {
           <h2 className={styles.title}>{"미디어아트 생성 중"}</h2>
           {queueCount > 0 ? (
             <p className={styles.queueInfo}>
-              내가 그린 그림이 {queueCount}번째로 대기중!
+              내가 그린 그림이{" "}
+              <span
+                style={{
+                  color: "#2886f8e3",
+                  fontSize: "1.15em",
+                  fontWeight: "bold",
+                }}
+              >
+                {queueCount}번째
+              </span>
+              로 대기중!
             </p>
           ) : (
-            <p className={styles.desc}>잠시만 기다려주세요...</p>
+            <p className={styles.queueInfo}>잠시만 기다려주세요...</p>
           )}
         </div>
 
@@ -62,9 +97,11 @@ const ProcessingModal = ({ imageUrl, queueCount }) => {
 
           {/* 오른쪽: 파란색 그라데이션 박스에 생성 아이콘 */}
           <div className={styles.resultBox}>
-            <svg className={styles.iconSvg} viewBox="0 0 24 24">
-              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
-            </svg>
+            <img
+              src="/icons/generate.svg"
+              alt="생성 중"
+              style={{ width: "50%", height: "50%", objectFit: "cover" }}
+            />
           </div>
         </div>
       </div>

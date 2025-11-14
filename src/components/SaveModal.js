@@ -25,14 +25,27 @@ const SaveModal = ({ onClose, imageUrl, qrImageUrl }) => {
             <div className={styles.imageBlock}>
               <h3 className={styles.imageTitle}>결과 저장하기</h3>
               <div className={styles.imageContainer}>
-                <img src={qrImageUrl} alt="QR 코드" className={styles.image} />
+                {qrImageUrl ? (
+                  <img
+                    src={qrImageUrl}
+                    alt="QR 코드"
+                    className={styles.image}
+                  />
+                ) : (
+                  <p>QR 코드 생성 중...</p>
+                )}
               </div>
             </div>
           </div>
 
-          <button className={styles.backButton} onClick={onClose}>
-            이전으로
-          </button>
+          <div className={commonStyles.buttonContainer}>
+            <button
+              className={`${commonStyles.buttonGray} ${commonStyles.button}`}
+              onClick={onClose}
+            >
+              이전으로
+            </button>
+          </div>
         </div>
       </div>
     </div>

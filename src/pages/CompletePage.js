@@ -1,15 +1,44 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "../.styles/CompletePage.module.css";
 import islandInfo from "../.data/islandInfo";
-import { useDispatch } from "react-redux";
-import { setCurrentPage } from "../store/slices/appSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { resetToMain, setCurrentPage } from "../store/slices/appSlice";
 import SaveModal from "../components/SaveModal";
+import axios from "axios";
 
 const CompletePage = ({ imageUrl, islandNo }) => {
   const dispatch = useDispatch();
+  const generatedImageUrl = useSelector((state) => state.app.generatedImageUrl); // Redux에서 가져오기
   const [showSaveModal, setShowSaveModal] = useState(false);
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState("");
 
-  const handleExit = () => window.location.reload();
+  useEffect(() => {
+    const fetchQrCode = async () => {
+      try {
+        // 서버에서 QR코드 이미지를 받아옴 (PNG 바이너리)
+        const response = await axios.get(
+          "https://ai-art-h2.web.app/generateQr",
+          {
+            responseType: "blob", // 'arraybuffer' 대신 'blob'으로 변경
+            headers: {
+              "x-api-key": "hh22ccttllaabb", // 여기에 키 추가
+            },
+          }
+        );
+        // blob으로 URL 생성
+        const imageUrl = URL.createObjectURL(response.data);
+        setQrCodeDataUrl(imageUrl);
+      } catch (error) {
+        console.error("QR 코드 이미지 요청 실패:", error);
+      }
+    };
+
+    fetchQrCode();
+  }, []);
+
+  const handleExit = () => {
+    dispatch(resetToMain());
+  };
 
   const handleStartOver = () => {
     dispatch(setCurrentPage("drawing"));
@@ -30,13 +59,18 @@ const CompletePage = ({ imageUrl, islandNo }) => {
       <div className={styles.contentLayer}>
         {/* 1. 아이콘 + 타이틀 */}
         <div className={styles.headerSection}>
-          <div className={styles.icon}>🎨</div>
-          <h2 className={styles.title}>미디어아트 생성 완료</h2>
+          <div className={styles.icon}>
+            <img
+              src={process.env.PUBLIC_URL + "/icons/5.Complete-b.png"}
+              alt="완료 아이콘"
+            />
+          </div>
+          <h2 className={styles.title}>미디어아트 생성 완료!</h2>
         </div>
 
         {/* 2. 멘트, 섬 이름, 설명 */}
         <div className={styles.infoSection}>
-          <p className={styles.message}>당신만의 미디어아트가 완성되었습니다</p>
+          <p className={styles.message}>나와 매칭된 여수섬은?</p>
           <div className={styles.islandName}>{islandTitle}</div>
           <div className={styles.islandDescription}>
             {islandContent.split("\n").map((line, i) => (
@@ -50,31 +84,41 @@ const CompletePage = ({ imageUrl, islandNo }) => {
 
         {/* 3. 사진 3개 (수평 배치) */}
         <div className={styles.imageSection}>
-          <div className={styles.imageBlock}>
-            <div className={styles.imageLabel}>제출한 그림</div>
-            <div className={styles.imageContainer}>
-              <img
-                src={imageUrl || process.env.PUBLIC_URL + "/img/test.png"}
-                alt="제출한 그림"
-              />
-            </div>
+          <div
+            className={styles.imageBlock}
+            style={{
+              backgroundImage: `url(${
+                imageUrl || process.env.PUBLIC_URL + "/img/test.png"
+              })`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          >
+            <div className={styles.imageLabel}>내가 그린 그림</div>
           </div>
 
-          <div className={styles.imageBlock}>
-            <div className={styles.imageLabel}>매칭된 섬</div>
-            <div className={styles.imageContainer}>
-              <img src={islandImgSrc} alt="섬 사진" />
-            </div>
+          <div
+            className={styles.imageBlock}
+            style={{
+              backgroundImage: `url(${islandImgSrc})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          >
+            <div className={styles.imageLabel}>매칭된 섬 사진</div>
           </div>
 
-          <div className={styles.imageBlock}>
+          <div
+            className={styles.imageBlock}
+            style={{
+              backgroundImage: `url(${
+                generatedImageUrl || process.env.PUBLIC_URL + "/img/test.png"
+              })`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          >
             <div className={styles.imageLabel}>생성된 미디어아트</div>
-            <div className={styles.imageContainer}>
-              <img
-                src={imageUrl || process.env.PUBLIC_URL + "/img/test.png"}
-                alt="생성된 미디어아트"
-              />
-            </div>
           </div>
         </div>
 
@@ -86,7 +130,7 @@ const CompletePage = ({ imageUrl, islandNo }) => {
           <button onClick={handleSave} className={styles.btn}>
             저장 하기
           </button>
-          <button onClick={handleStartOver} className={styles.btn}>
+          <button onClick={handleStartOver} className={styles.btn2}>
             다시 그리기
           </button>
         </div>
@@ -95,8 +139,10 @@ const CompletePage = ({ imageUrl, islandNo }) => {
       {showSaveModal && (
         <SaveModal
           onClose={() => setShowSaveModal(false)}
-          imageUrl={imageUrl || process.env.PUBLIC_URL + "/img/test.png"}
-          qrImageUrl={process.env.PUBLIC_URL + "/img/qr-code.png"}
+          imageUrl={
+            generatedImageUrl || process.env.PUBLIC_URL + "/img/test.png"
+          }
+          qrImageUrl={qrCodeDataUrl}
         />
       )}
     </div>

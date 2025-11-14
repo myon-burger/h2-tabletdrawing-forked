@@ -5,7 +5,8 @@ const initialState = {
   remainingTime: 0,
   submitImageUrl: null,
   islandNo: null,
-  noticeMessage: null, // 추가
+  noticeMessage: null,
+  generatedImageUrl: null, // 추가
 };
 
 const appSlice = createSlice({
@@ -29,14 +30,16 @@ const appSlice = createSlice({
     setIslandNo: (state, action) => {
       state.islandNo = action.payload;
     },
-    // 추가
     setNoticeMessage: (state, action) => {
       state.noticeMessage = action.payload;
     },
+    setGeneratedImageUrl: (state, action) => {
+      // 추가
+      state.generatedImageUrl = action.payload;
+    },
     resetToMain: (state) => {
-      state.currentPage = "main";
-      state.submitImageUrl = null;
-      state.islandNo = null;
+      // 모든 상태를 initialState로 완전히 리셋
+      Object.assign(state, initialState);
     },
   },
 });
@@ -47,7 +50,8 @@ export const {
   decrementRemainingTime,
   setSubmitImageUrl,
   setIslandNo,
-  setNoticeMessage, // 추가
+  setNoticeMessage,
+  setGeneratedImageUrl, // 추가
   resetToMain,
 } = appSlice.actions;
 

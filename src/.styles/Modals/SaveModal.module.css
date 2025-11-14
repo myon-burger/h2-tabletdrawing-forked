@@ -7,12 +7,12 @@
 .contentWrapper {
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 0;
 }
 
 .imageSection {
   display: flex;
-  gap: 30px;
+  gap: 3rem;
   justify-content: space-between;
 }
 
@@ -36,7 +36,8 @@
   aspect-ratio: 1;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid #e0e0e0;
+  box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.2);
+  /* border: 1px solid #e0e0e0; */
 }
 
 .image {
@@ -48,3 +49,7 @@
 .backButton {
   align-self: center;
 }
+/* 
+.buttonContainer {
+  margin-top: 20px;
+} */

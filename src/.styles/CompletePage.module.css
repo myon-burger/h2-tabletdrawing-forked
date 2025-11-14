@@ -3,7 +3,7 @@
    ===================== */
 .backgroundLayer {
   min-height: 100vh;
-  background: linear-gradient(135deg, #34d399, #3b82f6);
+  background: linear-gradient(180deg, #e0e7fa, #5fa2fd);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14,8 +14,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
+  gap: 0.7rem;
   padding: 2rem;
+  background: white;
+  border-radius: 2rem 2rem 0 0;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.1);
+  height: calc(100vh - 8.5rem);
+  margin: 4.5rem 4.5rem 0 4.5rem;
+  width: calc(100% - 10rem);
+  overflow: hidden;
 }
 
 /* =====================
@@ -25,16 +32,24 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: 0.2rem;
 }
 
 .icon {
-  font-size: 7rem;
+  width: 30px;
+  height: 30px;
+}
+
+.icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .title {
-  font-size: 3rem;
+  font-size: 1.3rem;
   font-weight: bold;
+  color: #3986f8;
   margin: 0;
 }
 
@@ -45,67 +60,82 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  /* gap: 1rem; */
   text-align: center;
+  color: black;
+  margin: 1rem 0;
+  width: 90%;
+  border-radius: 1rem;
+  background-color: #f3f6fb;
 }
 
 .message {
-  font-size: 1.5rem;
+  font-size: 1rem;
   opacity: 0.92;
-  margin: 0;
+  margin: 1em 0 0 0;
 }
 
 .islandName {
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   font-weight: 800;
-  color: #fff;
 }
 
 .islandDescription {
   font-size: 1.2rem;
   line-height: 1.6;
   opacity: 0.9;
-  max-width: 600px;
+  max-width: 90%;
+  max-height: calc(1.2rem * 1.6 * 3);
+  margin: 1rem 0;
+  overflow-y: auto;
+  padding: 0 1rem;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.islandDescription::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 /* =====================
    Image Section
    ===================== */
 .imageSection {
+  width: 90%;
   display: flex;
   flex-direction: row;
-  gap: 2.7rem;
-  flex-wrap: wrap;
+  gap: 2.5rem;
+  flex-wrap: nowrap;
   justify-content: center;
+  margin-bottom: 2rem;
 }
 
 .imageBlock {
+  width: calc((90vw - 13rem - 4rem) / 3);
+  height: calc((90vw - 13rem - 4rem) / 3);
+  border-radius: 1.2rem;
+  background: #fff;
   display: flex;
+  align-items: flex-end; /* flex-start에서 flex-end로 변경 */
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.13);
+  cursor: pointer;
   flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .imageLabel {
-  background: rgba(30, 41, 59, 0.65);
-  color: #fff;
-  font-size: 1.08rem;
-  font-weight: 700;
-  padding: 0.38em 1.3em;
-  border-radius: 1.3em;
-  letter-spacing: 0.04em;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(6px);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  font-size: 1.1rem;
+  font-weight: 500;
   text-align: center;
-  min-width: 80px;
+  background: rgba(0, 0, 0, 0.65);
+  color: white;
+  width: 100%;
+  padding: 6px 0;
 }
 
 .imageContainer {
-  width: 240px;
-  height: 240px;
-  border-radius: 1.2rem;
+  width: 100%;
+  height: 100%;
   background: #fff;
   display: flex;
   align-items: center;
@@ -115,7 +145,7 @@
   cursor: pointer;
 }
 
-.imageContainer img {
+.imageBlock img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -126,35 +156,38 @@
    ===================== */
 .buttonSection {
   display: flex;
-  gap: 2rem;
+  gap: 1rem;
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.btn {
-  padding: 1.2rem 2.7rem;
-  border-radius: 9999px;
+.btn,
+.btn2 {
+  padding: 0.8rem 2.7rem;
+  border-radius: 1rem;
   font-size: 1.45rem;
   font-weight: bold;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
   cursor: pointer;
-  border: none;
+  border: 2px solid #2b85ff;
   transition: all 0.2s;
   outline: none;
-  background: white;
-  color: #34d399;
   -webkit-tap-highlight-color: transparent;
+  min-width: 200px;
 }
 
-.btn:focus {
-  outline: none;
+.btn {
+  background: transparent;
+  color: #2b85ff;
 }
 
-.btn:active {
+.btn2 {
+  background: #2b85ff;
+  color: white;
+}
+
+.btn:active,
+.btn2:active {
   transform: scale(0.97);
   filter: brightness(0.93);
-}
-
-.btn:hover {
-  background: #e0f7ef;
 }

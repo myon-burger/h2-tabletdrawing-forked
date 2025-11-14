@@ -17,7 +17,7 @@ export default function NoticeModal() {
 
   const { type, message, title } = notice;
   const isWarning = type === "warning";
-  const displayTitle = title || (isWarning ? "" : "확인해주세요");
+  const displayTitle = title || (isWarning ? "알림" : "확인해주세요");
 
   const handleConfirm = () => {
     noticeManager.confirm();
