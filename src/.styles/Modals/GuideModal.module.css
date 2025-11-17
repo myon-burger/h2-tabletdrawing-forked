@@ -31,14 +31,15 @@
 
 .stepNumber {
   font-weight: bold;
-  font-size: 1.2rem;
+  font-size: 1.6rem;
   color: black;
 }
 
 .stepDescription {
   margin-top: 0;
   margin-bottom: 5px;
-  font-size: 1rem;
+  font-size: 1.05rem;
+  font-weight: bold;
   color: black;
   text-align: center;
 }

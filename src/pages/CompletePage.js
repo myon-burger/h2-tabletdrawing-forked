@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { resetToMain, setCurrentPage } from "../store/slices/appSlice";
 import SaveModal from "../components/SaveModal";
 import axios from "axios";
+import { noticeManager } from "../utils/NoticeManager";
 
 const CompletePage = ({ imageUrl, islandNo }) => {
   const dispatch = useDispatch();
@@ -37,11 +38,19 @@ const CompletePage = ({ imageUrl, islandNo }) => {
   }, []);
 
   const handleExit = () => {
-    dispatch(resetToMain());
+    noticeManager.showInfo(
+      "진행 중인 내용이 사라질 수 있습니다. 종료할까요?",
+      () => dispatch(resetToMain()),
+      "종료 안내"
+    );
   };
 
   const handleStartOver = () => {
-    dispatch(setCurrentPage("drawing"));
+    noticeManager.showInfo(
+      "진행 중인 내용이 사라질 수 있습니다. 다시 그릴까요?",
+      () => dispatch(setCurrentPage("drawing")),
+      "다시 그리기 안내"
+    );
   };
 
   const handleSave = () => {

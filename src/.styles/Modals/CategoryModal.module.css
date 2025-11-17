@@ -19,8 +19,8 @@
   background-repeat: no-repeat;
   cursor: pointer;
   transition: all 0.3s ease;
-  min-width: 280px;
-  min-height: 280px;
+  min-width: 220px;
+  min-height: 220px;
   overflow: hidden;
   outline: none;
   -webkit-tap-highlight-color: transparent;

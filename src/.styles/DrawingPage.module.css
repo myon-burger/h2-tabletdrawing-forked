@@ -25,7 +25,7 @@
   );
   border-bottom: 1px solid #eee;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  height: 10%;
+  height: 11%;
   width: 100%;
   box-sizing: border-box;
 }
@@ -94,7 +94,7 @@
 .newDrawButton {
   pointer-events: all;
   border-radius: 11px;
-  padding: 9px;
+  padding: 10px;
   padding-top: 11px;
   box-shadow: 0px 0px 2px hsl(0, 0%, 0%, 16%), 0px 2px 3px hsl(0, 0%, 0%, 24%),
     0px 2px 6px hsl(0, 0%, 0%, 0.1), inset 0px 0px 0px 1px hsl(0, 0%, 100%);
@@ -105,7 +105,7 @@
   outline: none;
   -webkit-tap-highlight-color: transparent;
   position: absolute;
-  left: 53.8vw;
+  left: 55vw;
   bottom: 0.5rem;
 }
 

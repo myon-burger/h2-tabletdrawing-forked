@@ -14,13 +14,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.7rem;
-  padding: 2rem;
+  gap: 0.2rem;
+  padding: 1.5rem;
   background: white;
   border-radius: 2rem 2rem 0 0;
   box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.1);
-  height: calc(100vh - 8.5rem);
-  margin: 4.5rem 4.5rem 0 4.5rem;
+  height: calc(100vh - 6rem);
+  margin: 3rem 3rem 0 3rem;
   width: calc(100% - 10rem);
   overflow: hidden;
 }
@@ -30,19 +30,22 @@
    ===================== */
 .headerSection {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
+  gap: 1rem;
+  position: relative;
+  justify-content: center; /* 중앙 정렬 */
 }
 
 .icon {
-  width: 30px;
-  height: 30px;
+  position: absolute;
+  left: -2.5rem;
+  display: flex;
+  align-items: center;
 }
 
 .icon img {
-  width: 100%;
-  height: 100%;
+  width: 28px; /* 원하는 크기로 조정 */
+  height: 28px; /* 원하는 크기로 조정 */
   object-fit: contain;
 }
 
@@ -51,6 +54,8 @@
   font-weight: bold;
   color: #3986f8;
   margin: 0;
+  flex: 1;
+  text-align: center;
 }
 
 /* =====================
@@ -121,6 +126,8 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.13);
   cursor: pointer;
   flex-direction: column;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .imageLabel {
