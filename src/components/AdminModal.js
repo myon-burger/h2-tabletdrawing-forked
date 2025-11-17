@@ -90,7 +90,7 @@ const AdminModal = ({ onClose }) => {
 
     setSaving(true);
     try {
-      const docRef = doc(db, "config", "server");
+      const docRef = doc(db, "config", "tablet_config");
       const dataToSave = {};
 
       // 각 필드를 적절한 형식으로 변환하여 저장

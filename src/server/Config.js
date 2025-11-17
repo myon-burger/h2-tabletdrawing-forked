@@ -3,7 +3,7 @@ import { doc, getDoc } from "firebase/firestore";
 
 // Firestore에서 서버 호스트와 포트만 가져오기
 export async function getServerConfig() {
-  const docRef = doc(db, "config", "server");
+  const docRef = doc(db, "config", "tablet_config");
   const docSnap = await getDoc(docRef);
 
   if (docSnap.exists()) {
