@@ -7,17 +7,17 @@ export default function GuideModal({ onClose }) {
     {
       step: "Step 1",
       description: "캔버스에 자유롭게 그림을 그리세요",
-      image: "/img/test.png",
+      image: "/img/guide_line.png",
     },
     {
       step: "Step 2",
       description: "생성될 이미지의 스타일을 선택하세요",
-      image: "/img/test.png",
+      image: "/img/guide_grid.png",
     },
     {
       step: "Step 3",
       description: "나만의 미디어아트 생성 완료!",
-      image: "/img/test2.png",
+      image: "/img/guide_nature.png",
     },
   ];
 
@@ -49,7 +49,7 @@ export default function GuideModal({ onClose }) {
             className={`${commonStyles.buttonGray} ${commonStyles.button}`}
             onClick={onClose}
           >
-            이전으로
+            닫기
           </button>
         </div>
       </div>

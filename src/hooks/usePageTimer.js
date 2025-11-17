@@ -6,6 +6,7 @@ import {
   decrementRemainingTime,
 } from "../store/slices/appSlice";
 import { selectConstant } from "../store/slices/constantsSlice";
+import { closeAllModals } from "../store/slices/modalSlice"; // 추가
 
 /**
  * 페이지 타이머 관리 Hook
@@ -26,6 +27,7 @@ const usePageTimer = (currentPage) => {
     dispatch(setRemainingTime(mainScreenTimeoutSeconds));
     timeoutRef.current = setTimeout(() => {
       dispatch(setCurrentPage("main"));
+      dispatch(closeAllModals()); // 메인으로 갈 때 모든 모달 닫기
     }, mainScreenTimeoutSeconds * 1000);
   }, [mainScreenTimeoutSeconds, dispatch]);
 

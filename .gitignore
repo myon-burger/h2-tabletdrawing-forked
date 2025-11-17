@@ -32,3 +32,5 @@ public/islandImg
 /scripts
 /.venv
 /.nodeenv
+*storybook.log
+storybook-static

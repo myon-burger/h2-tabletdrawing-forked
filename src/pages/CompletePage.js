@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import styles from "../.styles/CompletePage.module.css";
 import islandInfo from "../.data/islandInfo";
 import { useDispatch, useSelector } from "react-redux";
-import { resetToMain, setCurrentPage } from "../store/slices/appSlice";
+import { setCurrentPage } from "../store/slices/appSlice";
+// import { resetToMain, setCurrentPage } from "../store/slices/appSlice";
 import SaveModal from "../components/SaveModal";
 import axios from "axios";
 import { noticeManager } from "../utils/NoticeManager";
@@ -18,7 +19,7 @@ const CompletePage = ({ imageUrl, islandNo }) => {
       try {
         // 서버에서 QR코드 이미지를 받아옴 (PNG 바이너리)
         const response = await axios.get(
-          "https://ai-art-h2.web.app/generateQr",
+          "https://generateqr-zrk25fh7ra-uw.a.run.app",
           {
             responseType: "blob", // 'arraybuffer' 대신 'blob'으로 변경
             headers: {
@@ -37,19 +38,19 @@ const CompletePage = ({ imageUrl, islandNo }) => {
     fetchQrCode();
   }, []);
 
-  const handleExit = () => {
-    noticeManager.showInfo(
-      "진행 중인 내용이 사라질 수 있습니다. 종료할까요?",
-      () => dispatch(resetToMain()),
-      "종료 안내"
-    );
-  };
+  // const handleExit = () => {
+  //   noticeManager.showInfo(
+  //     "진행 중인 내용이 사라질 수 있습니다. 종료할까요?",
+  //     () => dispatch(resetToMain()),
+  //     "종료 안내"
+  //   );
+  // };
 
   const handleStartOver = () => {
     noticeManager.showInfo(
-      "진행 중인 내용이 사라질 수 있습니다. 다시 그릴까요?",
+      "진행 중인 내용이 사라질 수 있습니다",
       () => dispatch(setCurrentPage("drawing")),
-      "다시 그리기 안내"
+      "다시 하기"
     );
   };
 
@@ -133,14 +134,14 @@ const CompletePage = ({ imageUrl, islandNo }) => {
 
         {/* 4. 버튼 3개 */}
         <div className={styles.buttonSection}>
-          <button onClick={handleExit} className={styles.btn}>
+          {/* <button onClick={handleExit} className={styles.btn}>
             종료
-          </button>
+          </button> */}
           <button onClick={handleSave} className={styles.btn}>
             저장 하기
           </button>
           <button onClick={handleStartOver} className={styles.btn2}>
-            다시 그리기
+            다시 하기
           </button>
         </div>
       </div>

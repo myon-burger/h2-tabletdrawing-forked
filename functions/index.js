@@ -1,53 +1,41 @@
 const { onRequest } = require("firebase-functions/v2/https");
-const QRCode = require("qrcode");
+const QRCodeSVG = require("qrcode-svg"); // 변경: qrcode-svg 사용
 const { Storage } = require("@google-cloud/storage");
-const cors = require("cors")({ origin: true });
 
 const storage = new Storage();
+const API_KEY = "hh22ccttllaabb";
+const BUCKET = "ai-art-h2.firebasestorage.app";
+const FILE = "generated/latest_island.png";
 
 exports.generateQr = onRequest(
-  {
-    region: "us-west1",
-    cors: true,
-  },
+  { region: "us-west1", cors: true },
   async (req, res) => {
-    // API Key 검증
-    const apiKey = req.headers["x-api-key"];
-    const MY_API_KEY = "hh22ccttllaabb";
-
-    if (apiKey !== MY_API_KEY) {
-      res.status(403).send("Forbidden");
-      return;
-    }
-
-    // OPTIONS preflight 요청 처리
-    if (req.method === "OPTIONS") {
-      res.status(204).send("");
-      return;
-    }
-
-    const bucketName = "ai-art-h2.firebasestorage.app";
-    const filePath = "generated/latest_island.png";
+    if (req.headers["x-api-key"] !== API_KEY)
+      return res.status(403).send("Forbidden");
+    if (req.method === "OPTIONS") return res.status(204).send("");
 
     try {
-      const file = storage.bucket(bucketName).file(filePath);
-      const [url] = await file.getSignedUrl({
-        action: "read",
-        expires: Date.now() + 60 * 60 * 1000,
-        responseDisposition: "attachment; filename=yeosu_island.png",
+      const [url] = await storage
+        .bucket(BUCKET)
+        .file(FILE)
+        .getSignedUrl({
+          action: "read",
+          expires: Date.now() + 10 * 60 * 1000,
+        });
+
+      // SVG QR 코드 생성
+      const qr = new QRCodeSVG({
+        content: url,
+        width: 512,
+        height: 512,
       });
+      const svgString = qr.svg();
 
-      const qrImage = await QRCode.toDataURL(url, { width: 512 });
-      const base64 = qrImage.split(",")[1];
-
-      res.set("Content-Type", "image/png");
-      res.set("Content-Disposition", "attachment; filename=qr.png");
-      res.send(Buffer.from(base64, "base64"));
+      res.set("Content-Type", "image/svg+xml");
+      res.set("Content-Disposition", "attachment; filename=qr.svg");
+      res.send(svgString);
     } catch (e) {
-      res.status(500).send({
-        message: "QR 생성 실패",
-        error: e && e.message ? e.message : e,
-      });
+      res.status(500).send({ message: "QR 생성 실패", error: e.message || e });
     }
   }
 );

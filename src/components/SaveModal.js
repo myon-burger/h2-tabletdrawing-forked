@@ -43,7 +43,7 @@ const SaveModal = ({ onClose, imageUrl, qrImageUrl }) => {
               className={`${commonStyles.buttonGray} ${commonStyles.button}`}
               onClick={onClose}
             >
-              이전으로
+              닫기
             </button>
           </div>
         </div>

@@ -8,9 +8,6 @@
   "storage": {
     "rules": "storage.rules"
   },
-  "database": {
-    "rules": "database.rules.json"
-  },
   "functions": [
     {
       "source": "functions",
@@ -23,15 +20,5 @@
         "*.local"
       ]
     }
-  ],
-  "hosting": {
-    "public": "public",
-    "rewrites": [
-      {
-        "source": "/generateQr",
-        "function": "generateQr"
-      }
-    ],
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
-  }
+  ]
 }

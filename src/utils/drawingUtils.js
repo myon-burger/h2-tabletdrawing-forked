@@ -17,7 +17,7 @@ export async function validateAndPrepareDrawing(editor, squareSize) {
   // 3-2-1: Shape 존재 확인
   const shapeIds = editor.getCurrentPageShapeIds();
   if (shapeIds.size === 0) {
-    throw new Error("그림을 그려주세요!!");
+    throw new Error("캔버스에 그림을 그려주세요");
   }
 
   // 3-2-2: 경계 박스 가져오기
@@ -35,21 +35,26 @@ export async function validateAndPrepareDrawing(editor, squareSize) {
   const actualShapeIds = Array.from(shapeIds).filter(
     (id) => !id.startsWith("debug-bounds")
   );
+
+  const MARGIN = 32;
+  const adjustedBox = { x: box.x + MARGIN, y: box.y + MARGIN };
+  const adjustedSize = squareSize - MARGIN * 2;
+
   const { blob } = await editor.toImage(actualShapeIds, {
     format: "png",
     background: false,
-    bounds: new Box(box.x, box.y, squareSize, squareSize),
+    bounds: new Box(adjustedBox.x, adjustedBox.y, adjustedSize, adjustedSize),
     pixelRatio: 1,
   });
 
   // 3-2-4: 실제 그림 존재 확인
   const hasDrawing = await checkHasDrawing(blob);
   if (!hasDrawing) {
-    throw new Error("영역 안에 그려주세요!!");
+    throw new Error("네모 칸 안에 그림을 그려주세요");
   }
 
   // 3-2-5: Shape 데이터 변환 (미리 처리)
-  const allShapes = Array.from(shapeIds).map((id) => editor.getShape(id));
+  const allShapes = actualShapeIds.map((id) => editor.getShape(id));
   const shapesData = convertShapesToServerFormat(allShapes, box, squareSize);
 
   // 3-2-6: 미리보기용 DataURL 생성

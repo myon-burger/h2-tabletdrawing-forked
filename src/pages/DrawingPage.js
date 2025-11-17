@@ -89,7 +89,7 @@ const DrawingPage = () => {
 
   const [editorInstance, setEditorInstance] = useState(null);
   const [showProcessing, setShowProcessing] = useState(false);
-  const [showGuide, setShowGuide] = useState(false);
+  const [showGuide, setShowGuide] = useState(true);
   const [showCategory, setShowCategory] = useState(false);
   const [preparedDrawing, setPreparedDrawing] = useState(null);
   const [cameraConfig, setCameraConfig] = useState(null);
@@ -143,7 +143,7 @@ const DrawingPage = () => {
   const handleResetCanvas = () => {
     if (!editorInstance) return;
     noticeManager.showInfo(
-      "그림을 모두 지우고 새로운 캔버스를 만들까요?",
+      "그린 그림이 지워집니다",
       () => {
         const shapeIds = Array.from(editorInstance.getCurrentPageShapeIds());
         editorInstance.deleteShapes(shapeIds);
@@ -205,7 +205,7 @@ const DrawingPage = () => {
 
   const handleGoHome = () => {
     noticeManager.showInfo(
-      "홈으로 이동하면 그린 그림이 모두 지워집니다. 이동할까요?",
+      "홈으로 이동하면 그린 그림이 지워집니다",
       () => {
         dispatch(setCurrentPage("main"));
       },

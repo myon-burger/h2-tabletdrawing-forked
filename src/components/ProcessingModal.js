@@ -71,7 +71,7 @@ const ProcessingModal = ({ imageUrl, queueCount }) => {
               로 대기중!
             </p>
           ) : (
-            <p className={styles.queueInfo}>잠시만 기다려주세요...</p>
+            <p className={styles.queueInfo}>최대 1분까지 소요될 수 있습니다</p>
           )}
         </div>
 

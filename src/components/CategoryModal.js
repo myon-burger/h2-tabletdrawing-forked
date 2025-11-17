@@ -4,10 +4,10 @@ import commonStyles from "../.styles/Modals/_CommonModal.module.css";
 import styles from "../.styles/Modals/CategoryModal.module.css";
 
 const categories = [
-  { label: "예술", value: "art", image: "/img/test.png" },
-  { label: "자연", value: "nature", image: "/img/test.png" },
-  { label: "풍류", value: "taste", image: "/img/test.png" },
-  { label: "문화유산", value: "heritage", image: "/img/test.png" },
+  { label: "예술", value: "art", image: "/img/guide_art.png" },
+  { label: "자연", value: "nature", image: "/img/guide_nature.png" },
+  { label: "풍류", value: "taste", image: "/img/guide_pungryu.png" },
+  { label: "문화유산", value: "heritage", image: "/img/guide_culture.png" },
 ];
 
 export default function CategoryModal({ onSubmit, onClose }) {
@@ -37,7 +37,7 @@ export default function CategoryModal({ onSubmit, onClose }) {
             if (onClose) onClose();
           }}
         >
-          이전으로
+          닫기
         </button>
       </div>
     </div>

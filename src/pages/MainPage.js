@@ -37,6 +37,40 @@ const getMediaType = (url) => {
 // Custom Hooks
 // ============================================================================
 /**
+ * 비디오 로딩 상태 관리 훅
+ */
+const useVideoLoadingState = (videoRef, mediaType) => {
+  const [isVideoReady, setIsVideoReady] = useState(false);
+
+  useEffect(() => {
+    if (mediaType !== "video" || !videoRef.current) {
+      setIsVideoReady(true);
+      return;
+    }
+
+    const video = videoRef.current;
+
+    const handleCanPlay = () => {
+      setIsVideoReady(true);
+    };
+
+    video.addEventListener("canplay", handleCanPlay);
+
+    // 이미 로드된 경우
+    if (video.readyState >= 3) {
+      setIsVideoReady(true);
+    }
+
+    return () => {
+      video.removeEventListener("canplay", handleCanPlay);
+      setIsVideoReady(false);
+    };
+  }, [mediaType, videoRef]);
+
+  return isVideoReady;
+};
+
+/**
  * 비디오 자동 재생 관리 훅
  */
 const useVideoAutoplay = (
@@ -138,6 +172,7 @@ const MainPage = ({ backgroundUrl, preloadedMediaRef }) => {
   const mediaType = backgroundUrl ? getMediaType(backgroundUrl) : null;
 
   // ========== Custom Hooks ==========
+  const isVideoReady = useVideoLoadingState(videoRef, mediaType);
   useVideoAutoplay(videoRef, preloadedMediaRef, mediaType, backgroundUrl);
   const { showAdmin, handleAdminTap, closeAdminModal } = useAdminModal();
 
@@ -155,16 +190,23 @@ const MainPage = ({ backgroundUrl, preloadedMediaRef }) => {
       {/* 배경 레이어 */}
       {backgroundUrl && (
         <div className={styles.backgroundLayer}>
+          {/* 비디오 */}
           {mediaType === "video" ? (
             <video
               ref={videoRef}
-              className={styles.bgMedia}
+              className={`${styles.bgMedia} ${styles.bgVideo} ${
+                isVideoReady ? styles.fadeIn : ""
+              }`}
               muted
               loop
               playsInline
             />
           ) : (
-            <img src={backgroundUrl} alt="배경" className={styles.bgMedia} />
+            <img
+              src={backgroundUrl}
+              alt="배경"
+              className={`${styles.bgMedia} ${styles.bgImage}`}
+            />
           )}
         </div>
       )}
