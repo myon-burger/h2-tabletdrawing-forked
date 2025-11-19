@@ -71,7 +71,6 @@
     "cross-env": "^10.1.0",
     "eslint-plugin-storybook": "10.0.7",
     "prop-types": "15.8.1",
-    "storybook": "10.0.7",
     "webpack": "5.102.1"
   }
 }
