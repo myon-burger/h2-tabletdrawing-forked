@@ -58,7 +58,7 @@ const ProcessingModal = ({ imageUrl, queueCount }) => {
           <h2 className={styles.title}>{"미디어아트 생성 중"}</h2>
           {queueCount > 0 ? (
             <p className={styles.queueInfo}>
-              내가 그린 그림이{" "}
+              내 앞에{" "}
               <span
                 style={{
                   color: "#2886f8e3",
@@ -66,9 +66,9 @@ const ProcessingModal = ({ imageUrl, queueCount }) => {
                   fontWeight: "bold",
                 }}
               >
-                {queueCount}번째
+                {queueCount}명
               </span>
-              로 대기중!
+              이 대기 중입니다!
             </p>
           ) : (
             <p className={styles.queueInfo}>최대 1분까지 소요될 수 있습니다</p>
