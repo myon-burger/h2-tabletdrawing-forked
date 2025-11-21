@@ -154,15 +154,15 @@ function convertShapesToServerFormat(allShapes, box, squareSize) {
   const boxMaxX = box.x + squareSize;
   const boxMaxY = box.y + squareSize;
 
-  // 캐싱된 점 배열
-  const cachedPoints = [];
-
+  // 1. box에 걸친 shape만 points 배열에 넣는다
+  const allPoints = [];
   for (const shape of allShapes) {
     if (!shape.props.segments || !Array.isArray(shape.props.segments)) continue;
 
-    let shapeInBox = false;
+    // shape가 box에 걸쳤는지 판단
+    let isShapeInBox = false;
     for (const segment of shape.props.segments) {
-      if (!segment.points) continue;
+      if (!Array.isArray(segment.points)) continue;
       for (const pt of segment.points) {
         const absX = shape.x + pt.x;
         const absY = shape.y + pt.y;
@@ -172,43 +172,59 @@ function convertShapesToServerFormat(allShapes, box, squareSize) {
           absY >= boxMinY &&
           absY <= boxMaxY
         ) {
-          shapeInBox = true;
+          isShapeInBox = true;
           break;
         }
       }
-      if (shapeInBox) break;
+      if (isShapeInBox) break;
     }
-    if (!shapeInBox) continue;
 
-    for (const segment of shape.props.segments) {
-      if (!Array.isArray(segment.points)) continue;
-      let prevPoint = null;
-      for (let i = 0; i < segment.points.length; i++) {
-        const pt = segment.points[i];
-        const currentPoint = {
-          x: +(shape.x + pt.x).toFixed(3),
-          y: +(squareSize - (shape.y + pt.y)).toFixed(3),
-        };
-        if (prevPoint) {
-          const newPoints = interpolatePoints(prevPoint, currentPoint, 3);
-          for (const p of newPoints) {
-            cachedPoints.push(p);
-          }
-        } else {
-          cachedPoints.push(currentPoint);
+    // box에 걸친 shape만 points 추가
+    if (isShapeInBox) {
+      for (const segment of shape.props.segments) {
+        if (!Array.isArray(segment.points)) continue;
+        for (const pt of segment.points) {
+          allPoints.push({
+            x: +(shape.x + pt.x).toFixed(3),
+            y: +(squareSize - (shape.y + pt.y)).toFixed(3),
+          });
         }
-        prevPoint = currentPoint;
       }
     }
   }
 
-  if (cachedPoints.length > MAX_POINTS) {
+  // 2. 보간한다
+  const interpolatedPoints = [];
+  let prevPoint = null;
+  for (const point of allPoints) {
+    if (prevPoint) {
+      const newPoints = interpolatePoints(prevPoint, point, 3);
+      for (const p of newPoints) {
+        interpolatedPoints.push(p);
+      }
+    } else {
+      interpolatedPoints.push(point);
+    }
+    prevPoint = point;
+  }
+
+  // 3. box 안의 점만 남긴다
+  const filteredPoints = interpolatedPoints.filter((pt) => {
+    const absX = pt.x;
+    const absY = squareSize - pt.y;
+    return (
+      absX >= boxMinX && absX <= boxMaxX && absY >= boxMinY && absY <= boxMaxY
+    );
+  });
+
+  // 4. 개수를 확인한다
+  if (filteredPoints.length > MAX_POINTS) {
     throw new Error("선이 너무 많아요! 더 적게 그려주세요😣");
   }
 
   // 변환 결과 생성
   const floatArray = [];
-  for (const p of cachedPoints) {
+  for (const p of filteredPoints) {
     floatArray.push(p.x);
     floatArray.push(p.y);
   }
