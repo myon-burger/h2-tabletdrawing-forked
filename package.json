@@ -35,7 +35,7 @@
   "scripts": {
     "start": "cross-env REACT_APP_IS_TEST=false pnpm exec react-scripts start --host 0.0.0.0",
     "build": "pnpm exec react-scripts build && pnpm exec cap sync",
-    "test": "cross-env REACT_APP_IS_TEST=true pnpm exec react-scripts start",
+    "test": "cross-env REACT_APP_IS_TEST=true pnpm exec react-scripts start --host 0.0.0.0",
     "eject": "pnpm exec react-scripts eject",
     "android": "pnpm exec cap add android",
     "studio": "pnpm exec cap open android",

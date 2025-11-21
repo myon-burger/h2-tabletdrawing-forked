@@ -251,7 +251,7 @@ export async function processDrawingSubmission(
       link.click();
       URL.revokeObjectURL(link.href);
 
-      setIslandNo(Math.floor(Math.random() * 365));
+      setIslandNo(1);
       await new Promise((resolve) => setTimeout(resolve, 2000));
       // 테스트용 더미 URL
       setGeneratedImageUrl(process.env.PUBLIC_URL + "/img/test.png");
