@@ -145,75 +145,74 @@ function interpolatePoints(p1, p2, maxDistance = 2) {
 
 /**
  * 박스 영역 안의 shape만 필터링하여 서버 요구 구조로 변환
+ * 최대 16,000개 점까지만 저장 (나머지는 에러 반환)
  */
 function convertShapesToServerFormat(allShapes, box, squareSize) {
-  return allShapes
-    .filter((shape) => {
-      const boxMinX = box.x;
-      const boxMinY = box.y;
-      const boxMaxX = box.x + squareSize;
-      const boxMaxY = box.y + squareSize;
+  const MAX_POINTS = 16000;
+  const boxMinX = box.x;
+  const boxMinY = box.y;
+  const boxMaxX = box.x + squareSize;
+  const boxMaxY = box.y + squareSize;
 
-      if (shape.props.segments && Array.isArray(shape.props.segments)) {
-        for (const segment of shape.props.segments) {
-          if (!segment.points) continue;
-          for (const pt of segment.points) {
-            const absX = shape.x + pt.x;
-            const absY = shape.y + pt.y;
-            if (
-              absX >= boxMinX &&
-              absX <= boxMaxX &&
-              absY >= boxMinY &&
-              absY <= boxMaxY
-            ) {
-              return true;
-            }
-          }
-        }
-        return false;
-      }
+  // 1. box에 걸친 shape만 필터링
+  const filteredShapes = allShapes.filter((shape) => {
+    if (!shape.props.segments || !Array.isArray(shape.props.segments))
       return false;
-    })
-    .map((shape) => {
-      const newX = +(shape.x - box.x).toFixed(2);
-      const newY = +(squareSize - (shape.y - box.y)).toFixed(2);
+    return shape.props.segments.some(
+      (segment) =>
+        Array.isArray(segment.points) &&
+        segment.points.some((pt) => {
+          const absX = shape.x + pt.x;
+          const absY = shape.y + pt.y;
+          return (
+            absX >= boxMinX &&
+            absX <= boxMaxX &&
+            absY >= boxMinY &&
+            absY <= boxMaxY
+          );
+        })
+    );
+  });
 
-      // 보간 적용
-      const interpolatedPoints = [];
-
-      if (shape.props.segments) {
-        for (const segment of shape.props.segments) {
-          if (!Array.isArray(segment.points)) continue;
-
-          for (let i = 0; i < segment.points.length; i++) {
-            const pt = segment.points[i];
-            const currentPoint = {
-              x: +(pt.x + newX).toFixed(2),
-              y: +(-pt.y + newY).toFixed(2),
-            };
-
-            if (i === 0) {
-              // 첫 번째 점은 그대로 추가
-              interpolatedPoints.push(currentPoint);
-            } else {
-              // 이전 점과 현재 점 사이를 보간
-              const prevPoint =
-                interpolatedPoints[interpolatedPoints.length - 1];
-              const newPoints = interpolatePoints(prevPoint, currentPoint, 2); // 2픽셀 간격
-              interpolatedPoints.push(...newPoints);
-            }
+  // 2~4. 보간하면서 바로 박스 안 점만 floatArray에 추가
+  const floatArray = [];
+  for (const shape of filteredShapes) {
+    for (const segment of shape.props.segments) {
+      if (!Array.isArray(segment.points)) continue;
+      let prevPoint = null;
+      for (const pt of segment.points) {
+        const absPt = {
+          x: +(shape.x + pt.x).toFixed(3),
+          y: +(squareSize - (shape.y + pt.y)).toFixed(3),
+        };
+        const processPoint = (p) => {
+          const absX = p.x;
+          const absY = squareSize - p.y;
+          if (
+            absX >= boxMinX &&
+            absX <= boxMaxX &&
+            absY >= boxMinY &&
+            absY <= boxMaxY
+          ) {
+            floatArray.push(p.x, p.y);
           }
+        };
+        if (prevPoint) {
+          const newPoints = interpolatePoints(prevPoint, absPt, 3);
+          newPoints.forEach(processPoint);
+        } else {
+          processPoint(absPt);
         }
+        prevPoint = absPt;
       }
+    }
+  }
 
-      return {
-        name: shape.id,
-        color: shape.props.color,
-        x: newX,
-        y: newY,
-        points: interpolatedPoints,
-      };
-    });
+  if (floatArray.length / 2 > MAX_POINTS) {
+    throw new Error("선이 너무 많아요! 더 적게 그려주세요😣");
+  }
+
+  return { points: JSON.stringify(floatArray) };
 }
 
 // ============================================================================
@@ -252,7 +251,7 @@ export async function processDrawingSubmission(
       link.click();
       URL.revokeObjectURL(link.href);
 
-      setIslandNo(Math.floor(Math.random() * 365));
+      setIslandNo(1);
       await new Promise((resolve) => setTimeout(resolve, 2000));
       // 테스트용 더미 URL
       setGeneratedImageUrl(process.env.PUBLIC_URL + "/img/test.png");

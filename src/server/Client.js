@@ -10,9 +10,13 @@ async function getIslandId() {
   const { host, port } = await getServerConfig();
   const SERVER_URL = `http://${host}:${port}/retrieve_island`;
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000); // 20초 타임아웃
+
   try {
     const response = await fetch(SERVER_URL, {
       method: "GET",
+      signal: controller.signal,
     });
 
     if (response.status === 400) {
@@ -32,6 +36,8 @@ async function getIslandId() {
   } catch (err) {
     console.error("서버 GET 통신 오류:", err);
     throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -46,11 +52,15 @@ async function generateImage(sketchJson) {
   const { host, port } = await getServerConfig();
   const SERVER_URL = `http://${host}:${port}/generate_image`;
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 121000); // 121초 타임아웃
+
   try {
     const response = await fetch(SERVER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sketch_json: sketchJson }),
+      signal: controller.signal,
     });
 
     // 400 에러 처리
@@ -77,6 +87,8 @@ async function generateImage(sketchJson) {
   } catch (err) {
     console.error("서버 POST 통신 오류:", err);
     throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

@@ -1,33 +1,30 @@
 import React, { useState, useEffect } from "react";
 import styles from "../.styles/CompletePage.module.css";
-import islandInfo from "../.data/islandInfo";
+import { getIslandInfo } from "../.data/islandInfo"; // 함수로 import
 import { useDispatch, useSelector } from "react-redux";
 import { setCurrentPage } from "../store/slices/appSlice";
-// import { resetToMain, setCurrentPage } from "../store/slices/appSlice";
 import SaveModal from "../components/SaveModal";
 import axios from "axios";
 import { noticeManager } from "../utils/NoticeManager";
 
 const CompletePage = ({ imageUrl, islandNo }) => {
   const dispatch = useDispatch();
-  const generatedImageUrl = useSelector((state) => state.app.generatedImageUrl); // Redux에서 가져오기
+  const generatedImageUrl = useSelector((state) => state.app.generatedImageUrl);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState("");
 
   useEffect(() => {
     const fetchQrCode = async () => {
       try {
-        // 서버에서 QR코드 이미지를 받아옴 (PNG 바이너리)
         const response = await axios.get(
           "https://generateqr-zrk25fh7ra-uw.a.run.app",
           {
-            responseType: "blob", // 'arraybuffer' 대신 'blob'으로 변경
+            responseType: "blob",
             headers: {
-              "x-api-key": "hh22ccttllaabb", // 여기에 키 추가
+              "x-api-key": "hh22ccttllaabb",
             },
           }
         );
-        // blob으로 URL 생성
         const imageUrl = URL.createObjectURL(response.data);
         setQrCodeDataUrl(imageUrl);
       } catch (error) {
@@ -37,14 +34,6 @@ const CompletePage = ({ imageUrl, islandNo }) => {
 
     fetchQrCode();
   }, []);
-
-  // const handleExit = () => {
-  //   noticeManager.showInfo(
-  //     "진행 중인 내용이 사라질 수 있습니다. 종료할까요?",
-  //     () => dispatch(resetToMain()),
-  //     "종료 안내"
-  //   );
-  // };
 
   const handleStartOver = () => {
     noticeManager.showInfo(
@@ -58,8 +47,10 @@ const CompletePage = ({ imageUrl, islandNo }) => {
     setShowSaveModal(true);
   };
 
-  const islandTitle = islandInfo[islandNo]?.title || "";
-  const islandContent = islandInfo[islandNo]?.content || "";
+  // getIslandInfo 함수로 섬 정보 가져오기
+  const islandInfoObj = getIslandInfo(islandNo);
+  const islandTitle = islandInfoObj?.title || "";
+  const islandContent = islandInfoObj?.content || "";
 
   const islandImgFile = String(islandNo).padStart(3, "0") + ".png";
   const islandImgSrc = process.env.PUBLIC_URL + `/islandImg/${islandImgFile}`;

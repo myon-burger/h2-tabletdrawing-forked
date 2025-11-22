@@ -34,3 +34,5 @@ public/islandImg
 /.nodeenv
 *storybook.log
 storybook-static
+
+.vscode
