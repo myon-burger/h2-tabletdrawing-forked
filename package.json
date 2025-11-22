@@ -40,15 +40,12 @@
     "android": "pnpm exec cap add android",
     "studio": "pnpm exec cap open android",
     "live": "pnpm exec cap run android --live-reload",
-    "test-live": "set REACT_APP_IS_TEST=true && pnpm exec cap run android --live-reload",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "test-live": "set REACT_APP_IS_TEST=true && pnpm exec cap run android --live-reload"
   },
   "eslintConfig": {
     "extends": [
       "react-app",
-      "react-app/jest",
-      "plugin:storybook/recommended"
+      "react-app/jest"
     ]
   },
   "browserslist": {
@@ -65,11 +62,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
-    "@storybook/addon-docs": "10.0.7",
-    "@storybook/preset-create-react-app": "10.0.7",
-    "@storybook/react-webpack5": "10.0.7",
     "cross-env": "^10.1.0",
-    "eslint-plugin-storybook": "10.0.7",
     "prop-types": "15.8.1",
     "webpack": "5.102.1"
   }
