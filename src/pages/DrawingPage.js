@@ -117,10 +117,6 @@ const DrawingPage = () => {
   }, [squareSize]);
 
   // ========== Event Handlers ==========
-  // DrawingPage 진입 시 constants 업데이트
-  useEffect(() => {
-    dispatch(loadConstants());
-  }, [dispatch]);
 
   const handleEditorMount = (editor) => {
     setEditorInstance(editor);
@@ -163,6 +159,8 @@ const DrawingPage = () => {
     if (!editorInstance) return;
 
     setIsPending(true);
+
+    dispatch(loadConstants());
 
     try {
       const preparedData = await validateAndPrepareDrawing(
