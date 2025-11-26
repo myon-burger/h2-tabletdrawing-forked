@@ -41,7 +41,7 @@ export async function sendDataToServer(
         category,
         canvasWidth,
         canvasHeight,
-        shapeData: shapesData || [],
+        shapeData: shapesData || { points: "[]" },
       },
     };
 

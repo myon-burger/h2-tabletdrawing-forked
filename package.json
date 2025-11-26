@@ -36,10 +36,12 @@
     "start": "cross-env REACT_APP_IS_TEST=false pnpm exec react-scripts start --host 0.0.0.0",
     "build": "pnpm exec react-scripts build && pnpm exec cap sync",
     "test": "cross-env REACT_APP_IS_TEST=true pnpm exec react-scripts start --host 0.0.0.0",
+    "_test_comment": "서버 통신 없이 페이지 진행을 보여줍니다.",
     "eject": "pnpm exec react-scripts eject",
     "android": "pnpm exec cap add android",
     "studio": "pnpm exec cap open android",
     "live": "pnpm exec cap run android --live-reload",
+    "_live_comment": "변경 내용을 실시간으로 태블릿에 보여줍니다.",
     "test-live": "set REACT_APP_IS_TEST=true && pnpm exec cap run android --live-reload"
   },
   "eslintConfig": {
