@@ -26,13 +26,11 @@ yarn-error.log*
 
 /android
 
-public/video/
-public/img
-public/islandImg
+# public/video/
+# public/img
+# public/islandImg
 /scripts
 /.venv
 /.nodeenv
-*storybook.log
-storybook-static
 
 .vscode
