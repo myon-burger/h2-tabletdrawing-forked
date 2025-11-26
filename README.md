@@ -10,9 +10,9 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 
 ## Index
 
-- [Main-Page](#main-page)
-- [Drawing-Page](#drawing-page)
-- [Complete-Page](#complete-page)
+- [Main Page](#main-page)
+- [Drawing Page](#drawing-page)
+- [Complete Page](#complete-page)
 - [Build](#build)
 - [Firebase](#firebase)
 - [Server](#서버-통신)
@@ -27,7 +27,7 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 - **Unity**: AI 이미지 및 미디어 아트 생성 및 연출을 위한 환경
 - **로컬 서버**: 이미지 생성 및 데이터 처리
 
-## Main-Page
+## Main Page
 
 ![Main Page Image](./.README-Img/main.png)
 
@@ -39,7 +39,7 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 
 관리자 모달을 통해 Firebase 통신으로 태블릿 설정을 변경할 수 있습니다.
 
-## Drawing-Page
+## Drawing Page
 
 ![Drawing Page Image](./.README-Img/drawing.png)
 
@@ -56,7 +56,7 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 카테고리를 선택하면 서버와의 통신이 시작되며, 통신이 완료될 때까지 **Processing 모달**이 표시됩니다.
 ![Processing Modal Image](./.README-Img/processing.png)
 
-## Complete-Page
+## Complete Page
 
 ![Complete Page Image](./.README-Img/complete.png)
 
