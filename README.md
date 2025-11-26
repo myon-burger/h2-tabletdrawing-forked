@@ -8,8 +8,6 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 
 - 사양: 갤럭시탭 S7 FE / 12.4인치 / 16:10 비율(2560:1600)
 
----
-
 ## Index
 
 - [Main-Page](#main-page)
@@ -18,8 +16,6 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 - [Build](#build)
 - [Firebase](#firebase)
 - [Server](#서버-통신)
-
----
 
 ## 기술 스택
 
@@ -30,8 +26,6 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 - **Firebase**: 데이터베이스 및 호스팅 관리
 - **Unity**: AI 이미지 및 미디어 아트 생성 및 연출을 위한 환경
 - **로컬 서버**: 이미지 생성 및 데이터 처리
-
----
 
 ## Main-Page
 
@@ -44,8 +38,6 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 ![Admin Modal Image](./.README-Img/admin.png)
 
 관리자 모달을 통해 Firebase 통신으로 태블릿 설정을 변경할 수 있습니다.
-
----
 
 ## Drawing-Page
 
@@ -64,8 +56,6 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 카테고리를 선택하면 서버와의 통신이 시작되며, 통신이 완료될 때까지 **Processing 모달**이 표시됩니다.
 ![Processing Modal Image](./.README-Img/processing.png)
 
----
-
 ## Complete-Page
 
 ![Complete Page Image](./.README-Img/complete.png)
@@ -74,8 +64,6 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 
 **저장하기 버튼**을 누르면 생성된 이미지와 함께 이미지를 저장할 수 있는 QR 코드가 제공됩니다.
 ![Save Modal Image](./.README-Img/save.png)
-
----
 
 ## Build
 
@@ -114,8 +102,6 @@ npx cap open android
 - 자세한 스크립트 명령어 내용은 [**package.json - scripts**](./package.json)을 확인하세요.
 - Android 빌드를 위해 Android Studio 설치가 필요합니다.
 
----
-
 ## Firebase
 
 이 프로젝트는 Firebase를 사용하여 데이터베이스와 호스팅을 관리합니다. Firebase 설정은 `firebase.json`에서 확인할 수 있습니다.
@@ -150,8 +136,6 @@ npx cap open android
 
 Firebase 설정 및 배포에 대한 자세한 내용은 [Firebase 공식 문서](https://firebase.google.com/docs)를 참고하세요.
 
----
-
 ## 서버 통신
 
 이 애플리케이션은 Firebase와 로컬 서버를 통해 데이터를 주고받으며, 다음과 같은 통신 흐름과 구조를 따릅니다.
@@ -163,8 +147,6 @@ Firebase 설정 및 배포에 대한 자세한 내용은 [Firebase 공식 문서
 3. **이미지 생성 요청**: 정의된 Json 데이터 구조로 `POST` 요청을 서버로 전송합니다.
 4. **AI 이미지 생성 및 업데이트**: 서버는 AI 이미지를 생성하고, 결과를 Firebase에 업데이트합니다.
 5. **결과 반환**: 서버에서 생성된 AI 이미지를 클라이언트로 반환합니다.
-
----
 
 ### 데이터 구조
 
@@ -184,8 +166,6 @@ const sketchJson = {
 };
 ```
 
----
-
 ### 엔드포인트
 
 서버와의 통신에 사용되는 주요 엔드포인트는 다음과 같습니다:
@@ -203,8 +183,6 @@ const sketchJson = {
    ```
 
 `host`와 `port`는 로컬 서버의 주소와 포트를 나타내며, 환경에 따라 설정이 필요합니다.
-
----
 
 서버 통신과 관련된 추가적인 구현 세부사항은 다음 파일들을 참고하세요:
 
