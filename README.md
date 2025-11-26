@@ -46,12 +46,15 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 **제출하기 버튼**을 누르면 점선으로 표시된 영역 내의 그림을 인식하여 서버와 통신 가능한 데이터로 변환합니다.
 
 사용자의 드로잉이 유효하지 않을 경우, 경고창이 표시됩니다.
+
 ![Warning Image](./.README-Img/warning.png)
 
 유효한 데이터가 입력되면 **카테고리 선택 모달**이 표시됩니다.
+
 ![Category Modal Image](./.README-Img/category.png)
 
 카테고리를 선택하면 서버와의 통신이 시작되며, 통신이 완료될 때까지 **Processing 모달**이 표시됩니다.
+
 ![Processing Modal Image](./.README-Img/processing.png)
 
 ## Complete Page
@@ -61,6 +64,7 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 완료 페이지에서는 AI가 사용자의 드로잉을 분석하여 유사한 섬을 매칭한 뒤, 해당 섬의 정보와 사진, 그리고 선택한 카테고리로 생성된 AI 이미지를 제공합니다.
 
 **저장하기 버튼**을 누르면 생성된 이미지와 함께 이미지를 저장할 수 있는 QR 코드가 제공됩니다.
+
 ![Save Modal Image](./.README-Img/save.png)
 
 ## Build
