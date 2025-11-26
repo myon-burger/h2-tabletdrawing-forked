@@ -188,5 +188,5 @@ const sketchJson = {
 
 서버 통신과 관련된 추가적인 구현 세부사항은 다음 파일들을 참고하세요:
 
-- [**src/server/client**](./src/server/Client.js): 서버와 클라이언트 간의 통신 로직이 구현된 파일입니다.
-- [**src/utils/serverUtils**](./src/utils/serverUtils.js): 서버와 관련된 유틸리티 함수들이 포함된 파일입니다.
+- [**src/server/Client.js**](./src/server/Client.js): 서버와 클라이언트 간의 통신 로직이 구현된 파일입니다.
+- [**src/utils/serverUtils.js**](./src/utils/serverUtils.js): 서버와 관련된 유틸리티 함수들이 포함된 파일입니다.
