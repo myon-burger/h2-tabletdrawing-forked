@@ -15,15 +15,20 @@ H2-Tablet_Drawing_App은 **태블릿 기반 드로잉 애플리케이션**으로
 - [Firebase](#firebase)
 - [Server](#서버-통신)
 
-## 기술 스택
+## 기술 스택 (Tech Stack)
 
-이 프로젝트는 다음 기술 스택을 사용하여 개발되었습니다.
+### Frontend
+- **JavaScript**: 애플리케이션 핵심 로직 및 동적 인터랙션 구현
+- **React**: 컴포넌트 기반 UI 구성 및 사용자 경험 최적화
+- **Redux**: 전역 상태 관리 및 데이터 흐름의 일관성 유지
 
-- **React**: 사용자 인터페이스를 구축하기 위한 JavaScript 라이브러리
-- **Capacitor**: 웹 애플리케이션을 네이티브 앱으로 빌드하기 위한 크로스 플랫폼 도구
-- **Firebase**: 데이터베이스 및 호스팅 관리
-- **Unity**: AI 이미지 및 미디어 아트 생성 및 연출을 위한 환경
-- **로컬 서버(Python)**: 이미지 생성 및 데이터 처리
+### Platform & Backend
+- **Capacitor**: 웹 애플리케이션의 네이티브 앱(iOS/Android) 환경 구축
+- **Firebase**: 실시간 데이터베이스, 인증 및 호스팅 관리
+- **Python (Local Server)**: AI 이미지 생성 모델 구동 및 데이터 처리
+
+### Media Art
+- **Unity**: 실시간 렌더링을 활용한 미디어 아트 시각화 및 연출
 
 ## Main Page
 
